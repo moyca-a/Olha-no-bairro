@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2B2B2B">
+    <title>Olho no Bairro | São Mateus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Cabeçalho: somente a marca do projeto -->
+    <header class="topbar">
+        <a class="logo" href="#inicio" aria-label="Olho no Bairro, início">
+            <span class="logo-mark"></span>
+        </a>
+        <button class="about-us-link" id="about-us-button" type="button">Sobre nós</button>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main id="inicio">
+        <label class="search-wrap">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="pesquisar" aria-label="Pesquisar no bairro">
+        </label>
+        <section class="feed-space" id="feed" aria-label="Área de publicações"></section>
+    </main>
+
+    <!-- Navegação inferior -->
+    <nav class="bottom-island" aria-label="Ferramentas principais">
+        <div class="island-inner">
+            <div class="island-group island-group-left">
+                <button class="island-btn profile" data-action="profile" aria-label="Perfil">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="10"/><path d="M6 43c1-10 8-16 18-16s17 6 18 16z"/></svg>
+                    <span class="tooltip">Perfil</span>
+                </button>
+                <button class="island-btn" data-action="settings" aria-label="Configurações">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 4h10l1.5 5.2a16 16 0 0 1 3.4 2l5-1.2 5 8.7-3.6 3.9a16 16 0 0 1 0 4.1l3.6 3.9-5 8.7-5-1.2a16 16 0 0 1-3.4 2L29 45H19l-1.5-5.2a16 16 0 0 1-3.4-2l-5 1.2-5-8.7 3.6-3.9a16 16 0 0 1 0-4.1l-3.6-3.9 5-8.7 5 1.2a16 16 0 0 1 3.4-2z"/><circle cx="24" cy="24" r="7"/></svg>
+                    <span class="tooltip">Configurações</span>
+                </button>
+                <button class="island-btn" data-action="filters" aria-label="Filtros">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 8h38L29 24v14l-10 6V24z"/></svg>
+                    <span class="tooltip">Filtros</span>
+                </button>
+            </div>
+
+            <div class="island-center">
+                <button class="island-btn add" data-action="publish" aria-label="Criar publicação">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v38M5 24h38"/></svg>
+                    <span class="tooltip">Publicar</span>
+                </button>
+            </div>
+
+            <div class="island-group island-group-right">
+                <button class="island-btn home-btn" data-action="home" aria-label="Início">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22 24 6l19 16M11 20v22h26V20M19 42V28h10v14"/></svg>
+                    <span class="tooltip">Início</span>
+                </button>
+                <button class="island-btn" data-action="favorites" aria-label="Favoritos">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41S5 29 5 16.5C5 9.5 13.5 5 20 10l4 4 4-4c6.5-5 15-.5 15 6.5C43 29 24 41 24 41z"/></svg>
+                    <span class="tooltip">Favoritos</span>
+                </button>
+                <button class="island-btn" data-action="chat" aria-label="Chat">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 9h34v25H21L10 42v-8H7z"/><path d="M15 18h18M15 25h12"/></svg>
+                    <span class="tooltip">Chat</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Janela reutilizada pelos recursos da interface -->
+    <div class="modal-backdrop" id="modal" aria-hidden="true">
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <div><p class="eyebrow">OLHO NO BAIRRO</p><h2 id="modal-title">Painel</h2></div>
+                <button class="close-modal" id="close-modal" aria-label="Fechar">×</button>
+            </div>
+            <div class="modal-content" id="modal-content"></div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+/* ==================================================
+   OLHO NO BAIRRO
+   Interações funcionais no navegador
+   Os dados são locais: não há sincronização sem backend.
+   ================================================== */
+
+const STORAGE = {
+    profile: "olho_profile",
+    settings: "olho_settings",
+    posts: "olho_posts",
+    favorites: "olho_favorites",
+    reactions: "olho_reactions",
+    filters: "olho_filters"
+};
+
+const CATEGORIES = [
+    "Trânsito", "Infraestrutura", "Segurança", "Eventos",
+    "Clima", "Serviços", "Comércio", "Outros"
+];
+
+const defaults = {
+    profile: { name: "Morador", username: "morador", bio: "", photo: "" },
+    settings: {
+        theme: "dark", fontSize: "100",
+        reduceMotion: false, notifications: {
+            likes: true, comments: true, followers: true, messages: true, neighborhood: true
+        },
+        region: "São Mateus", language: "pt-BR", visibility: "public",
+        messagePermission: "everyone"
+    },
+    filters: { categories: [...CATEGORIES], order: "recent" }
+};
+
+function readStore(key, fallback) {
+    try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : structuredClone(fallback);
+    } catch {
+        return structuredClone(fallback);
+    }
+}
+
+function saveStore(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+    } catch {
+        notify("Não foi possível salvar. O armazenamento do navegador pode estar cheio.");
+        return false;
+    }
+}
+
+let profile = readStore(STORAGE.profile, defaults.profile);
+let settings = readStore(STORAGE.settings, defaults.settings);
+let posts = readStore(STORAGE.posts, []);
+let favorites = readStore(STORAGE.favorites, []);
+let reactions = readStore(STORAGE.reactions, { liked: [], reposted: [] });
+let profileTab = "posts";
+let openCommentPosts = new Set();
+reactions.following = reactions.following || [];
+profile.followers = profile.followers || [];
+let filters = readStore(STORAGE.filters, defaults.filters);
+
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modal-title");
+const modalContent = document.getElementById("modal-content");
+const feed = document.getElementById("feed");
+const searchInput = document.getElementById("search");
+let toastTimer;
+let activeView = "home";
+
+function notify(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    }[char]));
+}
+
+function formatCommentText(value = "") {
+    return escapeHTML(value).replace(/(^|\s)(@[\wÀ-ÿ._-]+)/g, '$1<span class="comment-mention">$2</span>');
+}
+
+function applySettings() {
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.style.setProperty("--user-font-scale", String(Number(settings.fontSize) / 100));
+    document.documentElement.style.fontSize = `${Number(settings.fontSize) / 100 * 16}px`;
+    document.documentElement.classList.toggle("reduce-motion", Boolean(settings.reduceMotion));
+}
+
+function openModal(title, content, sidePanel = false) {
+    modal.classList.toggle("side-panel-mode", sidePanel);
+    modal.classList.toggle("full-screen-mode", title === "Sobre nós");
+    modalTitle.textContent = title;
+    modalContent.innerHTML = content;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    const firstInput = modalContent.querySelector("input, textarea, select, button");
+    if (firstInput) firstInput.focus({ preventScroll: true });
+}
+
+function closeModal() {
+    modal.classList.remove("open", "side-panel-mode", "full-screen-mode");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+}
+
+function emptyState(title, description, symbol = "◎") {
+    return `<div class="empty-state"><div class="empty-symbol">${symbol}</div>
+        <h2>${escapeHTML(title)}</h2><p>${escapeHTML(description)}</p></div>`;
+}
+
+function renderFeed() {
+    if (!feed) return;
+    const query = (searchInput?.value || "").trim().toLocaleLowerCase("pt-BR");
+    let visible = posts.filter(post => filters.categories.includes(post.category) &&
+        (!query || `${post.text} ${post.category} ${profile.name}`.toLocaleLowerCase("pt-BR").includes(query)));
+
+    if (filters.order === "oldest") visible.sort((a, b) => a.createdAt - b.createdAt);
+    else if (filters.order === "popular") visible.sort((a, b) => ((b.likes || 0) + (b.reposts || 0)) - ((a.likes || 0) + (a.reposts || 0)));
+    else visible.sort((a, b) => b.createdAt - a.createdAt);
+
+    if (!visible.length) {
+        feed.innerHTML = emptyState(query ? "Nenhum resultado encontrado" : "Seu bairro começa por aqui",
+            query ? "Tente pesquisar por outro termo." : "Ainda não há publicações. Quando você criar uma, ela aparecerá aqui.", query ? "⌕" : "＋");
+        return;
+    }
+
+    feed.innerHTML = visible.map(post => {
+        const isFavorite = favorites.includes(post.id);
+        const liked = reactions.liked.includes(post.id);
+        const reposted = reactions.reposted.includes(post.id);
+        const image = post.image ? `<img class="post-image" src="${post.image}" alt="Imagem da publicação">` : "";
+        const location = `<div class="post-location"><span>⌖ ${escapeHTML(post.neighborhood || "Bairro não informado")}</span><span>Rua: ${escapeHTML(post.street || "Não informada")}</span>${post.reference ? `<span>Referência: ${escapeHTML(post.reference)}</span>` : ""}</div>`;
+        const date = new Date(post.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+        const postAuthorName = post.author || profile.name;
+        const postAuthorUsername = post.authorUsername || profile.username;
+        const isOwnPost = postAuthorUsername === profile.username;
+        const isFollowingAuthor = reactions.following.includes(postAuthorUsername);
+        const postAvatar = isOwnPost && profile.photo ? `<img class="post-author-avatar" src="${profile.photo}" alt="Foto de ${escapeHTML(postAuthorName)}">` : `<span class="post-author-avatar avatar-fallback" aria-hidden="true">◎</span>`;
+        const followControl = isOwnPost ? "" : `<button class="text-btn follow-toggle ${isFollowingAuthor ? "is-following" : ""}" type="button" data-follow="${escapeHTML(postAuthorUsername)}">${isFollowingAuthor ? "Seguindo" : "Seguir"}</button>`;
+        return `<article class="post-card" data-post-id="${post.id}">
+            <div class="post-meta"><div class="post-author">${postAvatar}<div><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></div></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
+            <p class="post-text">${escapeHTML(post.text)}</p>${image}${location}
+            <div class="post-stats"><span>${post.likes || 0} curtida(s)</span><span>${post.reposts || 0} republicação(ões)</span><span>${(post.comments || []).length} comentário(s)</span></div>
+            <div class="post-footer post-actions"><time>${date}</time>
+                <button class="post-action-btn ${liked ? "is-liked" : ""}" data-like="${post.id}" type="button">${liked ? "♥ Curtido" : "♡ Curtir"}</button>
+                <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button">${reposted ? "↻ Republicado" : "↻ Republicar"}</button>
+                <button class="favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button">${isFavorite ? "♥ Salvo" : "♡ Favoritar"}</button>
+                <button class="text-btn" type="button" data-toggle-comments="${post.id}">Comentários (${(post.comments || []).length})</button>
+                <button class="text-btn danger-btn" type="button" data-delete-post="${post.id}">Apagar</button>
+            </div>
+            <section class="comments-area" data-comments-area="${post.id}" aria-label="Comentários da publicação" ${openCommentPosts.has(post.id) ? "" : "hidden"}>
+                <div class="comments-heading"><strong>Comentários</strong><button class="text-btn" type="button" data-close-comments="${post.id}" aria-label="Fechar comentários">Fechar ×</button></div>
+                <div class="comments-list">${(post.comments || []).map(comment => `<div class="comment-item"><strong>${escapeHTML(comment.author || profile.name)}</strong><p>${formatCommentText(comment.text)}</p><div class="comment-meta"><time>${new Date(comment.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</time><button class="comment-like ${((comment.likedBy || []).includes(profile.username)) ? "is-liked" : ""}" type="button" data-comment-like="${post.id}" data-comment-id="${comment.id}">${((comment.likedBy || []).includes(profile.username)) ? "♥ Curtido" : "♡ Curtir"} · ${comment.likes || 0}</button></div></div>`).join("") || `<p class="no-comments">Ainda não há comentários.</p>`}</div>
+                <form class="comment-form" data-comment-form="${post.id}"><input name="comment" list="comment-mention-list" maxlength="400" required placeholder="Comente... use @ para marcar pessoas" aria-label="Escreva um comentário"><datalist id="comment-mention-list"><option value="@${escapeHTML(profile.username)}"></option></datalist><button type="submit" aria-label="Enviar comentário">Enviar</button></form>
+            </section></article>`;
+    }).join("");
+}
+
+function openProfile(tab = profileTab) {
+    profileTab = tab;
+    const photo = profile.photo ? `<img src="${profile.photo}" alt="Foto de perfil">` : `<div class="avatar-fallback">◎</div>`;
+    const myPosts = posts.filter(post => !post.authorUsername || post.authorUsername === profile.username);
+    const profileDetails = `<form class="panel-form" id="profile-form">
+        <div class="profile-preview" id="profile-photo-preview">${photo}<div><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username)}</span></div></div>
+        <label>Nome<input name="name" maxlength="40" required value="${escapeHTML(profile.name)}"></label>
+        <label>Nome do seu bairro<input name="username" maxlength="40" required value="${escapeHTML(profile.username)}" placeholder="Ex.: São Mateus"><small>Informe o bairro que você representa na comunidade.</small></label>
+        <label>Biografia<textarea name="bio" rows="3" maxlength="160" placeholder="Conte um pouco sobre você">${escapeHTML(profile.bio)}</textarea></label>
+        <label>Foto de perfil<input name="photo" type="file" accept="image/*"><small>Escolha uma imagem e ajuste o enquadramento antes de salvar.</small></label>
+        <div class="photo-adjust-box" id="photo-adjust-box" hidden>
+            <div class="photo-adjust-preview"><img id="photo-adjust-image" alt="Prévia ajustável da foto"></div>
+            <label>Zoom <input id="photo-zoom" type="range" min="1" max="2.5" step="0.05" value="1"></label>
+            <label>Enquadramento horizontal <input id="photo-x" type="range" min="0" max="100" value="50"></label>
+            <label>Enquadramento vertical <input id="photo-y" type="range" min="0" max="100" value="50"></label>
+            <small>Use os controles para centralizar a parte da imagem que deseja mostrar.</small>
+        </div>
+        <div class="form-actions"><button class="secondary-btn" type="button" id="remove-profile-photo">Remover foto</button><button class="primary-btn" type="submit">Salvar perfil</button></div></form>`;
+    const postsPanel = myPosts.length ? `<div class="my-posts-list">${myPosts.sort((a,b) => b.createdAt-a.createdAt).map(post => `<article class="my-post-item">
+        <div class="my-post-top"><span class="post-category">${escapeHTML(post.category)}</span><time>${new Date(post.createdAt).toLocaleDateString("pt-BR")}</time></div>
+        <p>${escapeHTML(post.text)}</p>${post.image ? `<img class="my-post-image" src="${post.image}" alt="Imagem da publicação">` : ""}
+        <div class="form-actions"><button class="secondary-btn" type="button" data-edit-post="${post.id}">Editar</button><button class="secondary-btn danger-btn" type="button" data-profile-delete="${post.id}">Apagar</button></div></article>`).join("")}</div>` : emptyState("Você ainda não publicou nada", "Suas publicações aparecerão aqui. Quando criar uma, poderá editar ou apagar por esta aba.", "＋");
+    const repostedPosts = posts.filter(post => reactions.reposted.includes(post.id)).sort((a,b) => b.createdAt-a.createdAt);
+    const repostsPanel = repostedPosts.length ? `<div class="my-posts-list">${repostedPosts.map(post => `<article class="my-post-item"><div class="my-post-top"><span class="post-category">Republicação</span><time>${new Date(post.createdAt).toLocaleDateString("pt-BR")}</time></div><p>${escapeHTML(post.text)}</p><div class="form-actions"><button class="secondary-btn danger-btn" type="button" data-unrepost="${post.id}">Remover republicação</button></div></article>`).join("")}</div>` : emptyState("Nenhuma republicação", "As publicações que você republicar aparecerão aqui.", "↻");
+    const myComments = posts.flatMap(post => (post.comments || []).filter(comment => comment.authorUsername === profile.username || (!comment.authorUsername && comment.author === profile.name)).map(comment => ({...comment, postId: post.id, postText: post.text})) ).sort((a,b) => b.createdAt-a.createdAt);
+    const commentsPanel = myComments.length ? `<div class="my-posts-list">${myComments.map(comment => `<article class="my-post-item"><div class="my-post-top"><strong>Seu comentário</strong><time>${new Date(comment.createdAt).toLocaleDateString("pt-BR")}</time></div><p>${escapeHTML(comment.text)}</p><small class="comment-context">Em: ${escapeHTML(comment.postText.slice(0,110))}${comment.postText.length > 110 ? "…" : ""}</small><div class="form-actions"><button class="secondary-btn" type="button" data-edit-comment="${comment.postId}" data-comment-id="${comment.id}">Editar</button><button class="secondary-btn danger-btn" type="button" data-delete-comment="${comment.postId}" data-comment-id="${comment.id}">Apagar</button></div></article>`).join("")}</div>` : emptyState("Você ainda não comentou", "Os comentários que você fizer nas publicações aparecerão aqui.", "▤");
+
+    const tabs = [
+        ["posts", "Publicações"], ["reposts", "Republicações"], ["comments", "Comentários"], ["about", "Editar perfil"]
+    ];
+    const panels = { posts: postsPanel, reposts: repostsPanel, comments: commentsPanel, about: profileDetails };
+    openModal("Meu perfil", `<div class="profile-overview"><div class="profile-overview-avatar">${photo}</div><div class="profile-overview-main"><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username || settings.region)}</span><p>${escapeHTML(profile.bio || "Morador da comunidade")}</p></div></div><div class="profile-stats"><div><strong>${myPosts.length}</strong><span>Publicações</span></div><div><strong>${profile.followers.length}</strong><span>Seguidores</span></div><div><strong>${reactions.following.length}</strong><span>Seguindo</span></div></div><div class="profile-tabs profile-tabs-four" role="tablist">${tabs.map(([key,label]) => `<button type="button" class="${tab === key ? "active" : ""}" data-profile-tab="${key}">${label}</button>`).join("")}</div><div class="profile-tab-content">${panels[tab] || postsPanel}</div>`, true);
+
+    const form = document.getElementById("profile-form");
+    if (form) {
+        let photoDraft = profile.photo || "";
+        let originalPhotoDraft = "";
+        const adjustBox = document.getElementById("photo-adjust-box");
+        const adjustImage = document.getElementById("photo-adjust-image");
+        const zoomControl = document.getElementById("photo-zoom");
+        const xControl = document.getElementById("photo-x");
+        const yControl = document.getElementById("photo-y");
+        const preview = document.getElementById("profile-photo-preview");
+        const updateAdjustPreview = () => {
+            const zoom = Number(zoomControl.value);
+            adjustImage.style.transform = `scale(${zoom})`;
+            adjustImage.style.objectPosition = `${xControl.value}% ${yControl.value}%`;
+        };
+        [zoomControl, xControl, yControl].forEach(control => control.addEventListener("input", updateAdjustPreview));
+        const updatePhotoPreview = value => {
+            const currentImage = preview.querySelector("img");
+            const currentFallback = preview.querySelector(".avatar-fallback");
+            if (value) {
+                if (currentImage) currentImage.src = value;
+                else { const img = document.createElement("img"); img.alt = "Prévia da foto de perfil"; img.src = value; currentFallback.replaceWith(img); }
+            } else if (currentImage) {
+                const fallback = document.createElement("div"); fallback.className = "avatar-fallback"; fallback.textContent = "◎"; currentImage.replaceWith(fallback);
+            }
+        };
+        form.photo.addEventListener("change", async () => {
+            const file = form.photo.files[0];
+            if (!file) return;
+            if (!file.type.startsWith("image/")) { notify("Selecione um arquivo de imagem."); form.photo.value = ""; return; }
+            if (file.size > 1200000) { notify("Escolha uma imagem de até 1,2 MB."); form.photo.value = ""; return; }
+            try {
+                originalPhotoDraft = await fileToDataURL(file);
+                photoDraft = originalPhotoDraft;
+                adjustImage.src = originalPhotoDraft;
+                adjustBox.hidden = false;
+                zoomControl.value = 1; xControl.value = 50; yControl.value = 50;
+                updateAdjustPreview();
+                updatePhotoPreview(photoDraft);
+            } catch { notify("Não foi possível carregar essa imagem."); }
+        });
+        document.getElementById("remove-profile-photo").addEventListener("click", () => {
+            photoDraft = ""; originalPhotoDraft = ""; form.photo.value = ""; adjustBox.hidden = true; updatePhotoPreview("");
+        });
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const oldUsername = profile.username;
+            if (originalPhotoDraft) {
+                try { photoDraft = await cropProfilePhoto(originalPhotoDraft, Number(zoomControl.value), Number(xControl.value), Number(yControl.value)); }
+                catch { notify("Não foi possível ajustar essa foto."); return; }
+            }
+            profile = { ...profile, name: form.name.value.trim(), username: form.username.value.trim(), bio: form.bio.value.trim(), photo: photoDraft };
+            if (saveStore(STORAGE.profile, profile)) {
+                posts.forEach(post => { if (!post.authorUsername || post.authorUsername === oldUsername) post.authorUsername = profile.username; });
+                saveStore(STORAGE.posts, posts); renderFeed(); openProfile("about"); notify("Perfil salvo neste navegador.");
+            }
+        });
+    }
+}
+
+function openEditComment(postId, commentId) {
+    const post = posts.find(item => item.id === postId);
+    const comment = post?.comments?.find(item => item.id === commentId);
+    if (!post || !comment) return;
+    openModal("Editar comentário", `<form class="panel-form" id="edit-comment-form"><label>Comentário<textarea name="text" rows="4" maxlength="400" required>${escapeHTML(comment.text)}</textarea></label><div class="form-actions"><button class="primary-btn" type="submit">Salvar comentário</button><button class="secondary-btn" type="button" id="cancel-comment-edit">Cancelar</button></div></form>`, true);
+    document.getElementById("cancel-comment-edit").addEventListener("click", () => openProfile("comments"));
+    document.getElementById("edit-comment-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const text = event.currentTarget.text.value.trim();
+        if (!text) return;
+        comment.text = text;
+        if (saveStore(STORAGE.posts, posts)) { renderFeed(); openProfile("comments"); notify("Comentário atualizado."); }
+    });
+}
+
+function openEditPost(id) {
+    const post = posts.find(item => item.id === id);
+    if (!post) return;
+    openModal("Editar publicação", `<form class="panel-form" id="edit-post-form">
+        <label>Texto da publicação<textarea name="text" rows="6" maxlength="1200" required>${escapeHTML(post.text)}</textarea></label>
+        <label>Categoria<select name="category">${CATEGORIES.map(category => `<option value="${category}" ${post.category === category ? "selected" : ""}>${category}</option>`).join("")}</select></label>
+        ${post.image ? `<img class="post-preview" src="${post.image}" alt="Imagem atual">` : ""}
+        <label>Trocar imagem (opcional)<input name="image" type="file" accept="image/*"></label>
+        <label class="check-row">Remover imagem atual<input name="removeImage" type="checkbox"></label>
+        <div class="form-actions"><button class="primary-btn" type="submit">Salvar alterações</button><button class="secondary-btn" type="button" id="cancel-edit">Cancelar</button></div></form>`, true);
+    const form = document.getElementById("edit-post-form");
+    form.addEventListener("submit", async event => {
+        event.preventDefault(); const file = form.image.files[0];
+        if (file && file.size > 1200000) { notify("Escolha uma imagem de até 1,2 MB."); return; }
+        if (file) post.image = await fileToDataURL(file); else if (form.removeImage.checked) post.image = "";
+        post.text = form.text.value.trim(); post.category = form.category.value;
+        if (saveStore(STORAGE.posts, posts)) { renderFeed(); openProfile("posts"); notify("Publicação atualizada."); }
+    });
+    document.getElementById("cancel-edit").addEventListener("click", () => openProfile("posts"));
+}
+
+function openSettings() {
+    const n = settings.notifications;
+    openModal("Configurações", `
+        <form class="panel-form" id="settings-form">
+            <section class="settings-section">
+                <h3>Aparência</h3>
+                <label>Tema<select name="theme"><option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Escuro</option><option value="light" ${settings.theme === "light" ? "selected" : ""}>Claro</option></select></label>
+                <label>Tamanho da fonte<select name="fontSize"><option value="90" ${settings.fontSize === "90" ? "selected" : ""}>Pequena</option><option value="100" ${settings.fontSize === "100" ? "selected" : ""}>Normal</option><option value="115" ${settings.fontSize === "115" ? "selected" : ""}>Grande</option><option value="130" ${settings.fontSize === "130" ? "selected" : ""}>Muito grande</option></select></label>
+                <label class="check-row">Reduzir animações<input type="checkbox" name="reduceMotion" ${settings.reduceMotion ? "checked" : ""}></label>
+            </section>
+            <section class="settings-section">
+                <h3>Notificações</h3>
+                <div class="check-grid">
+                    <label class="check-row">Curtidas<input type="checkbox" name="likes" ${n.likes ? "checked" : ""}></label>
+                    <label class="check-row">Comentários<input type="checkbox" name="comments" ${n.comments ? "checked" : ""}></label>
+                    <label class="check-row">Seguidores<input type="checkbox" name="followers" ${n.followers ? "checked" : ""}></label>
+                    <label class="check-row">Mensagens<input type="checkbox" name="messages" ${n.messages ? "checked" : ""}></label>
+                    <label class="check-row">Atividades do bairro<input type="checkbox" name="neighborhood" ${n.neighborhood ? "checked" : ""}></label>
+                </div>
+            </section>
+            <section class="settings-section">
+                <h3>Privacidade e preferências</h3>
+                <label>Visibilidade do perfil<select name="visibility"><option value="public" ${settings.visibility === "public" ? "selected" : ""}>Público</option><option value="private" ${settings.visibility === "private" ? "selected" : ""}>Privado (preferência local)</option></select></label>
+                <label>Quem pode enviar mensagens<select name="messagePermission"><option value="everyone" ${settings.messagePermission === "everyone" ? "selected" : ""}>Todos</option><option value="following" ${settings.messagePermission === "following" ? "selected" : ""}>Pessoas que sigo</option><option value="nobody" ${settings.messagePermission === "nobody" ? "selected" : ""}>Ninguém</option></select></label>
+                <label>Região principal<input name="region" maxlength="60" value="${escapeHTML(settings.region)}"></label>
+                <label>Idioma<select name="language"><option value="pt-BR" selected>Português (Brasil)</option><option value="en" disabled>Inglês (tradução ainda não disponível)</option></select></label>
+            </section>
+            <div class="local-warning">Estas preferências são aplicadas e salvas neste navegador. Privacidade, notificações e permissões só terão efeito entre usuários quando houver contas e backend.</div>
+            <div class="form-actions"><button class="primary-btn" type="submit">Salvar configurações</button><button class="secondary-btn" type="button" id="reset-settings">Restaurar padrão</button></div>
+        </form>`, true);
+    document.getElementById("settings-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        settings = {
+            ...settings,
+            theme: form.theme.value,
+            fontSize: form.fontSize.value,
+            reduceMotion: form.reduceMotion.checked,
+            visibility: form.visibility.value,
+            messagePermission: form.messagePermission.value,
+            region: form.region.value.trim() || "São Mateus",
+            language: form.language.value,
+            notifications: {
+                likes: form.likes.checked, comments: form.comments.checked,
+                followers: form.followers.checked, messages: form.messages.checked,
+                neighborhood: form.neighborhood.checked
+            }
+        };
+        if (saveStore(STORAGE.settings, settings)) {
+            applySettings();
+            renderFeed();
+            closeModal();
+            notify("Configurações aplicadas e salvas.");
+        }
+    });
+    document.getElementById("reset-settings").addEventListener("click", () => {
+        settings = structuredClone(defaults.settings);
+        saveStore(STORAGE.settings, settings);
+        applySettings();
+        openSettings();
+        notify("Configurações restauradas.");
+    });
+}
+
+function openFilters() {
+    openModal("Filtros do feed", `
+        <form class="panel-form" id="filters-form">
+            <section class="settings-section">
+                <h3>Mostrar categorias</h3>
+                <div class="check-grid">${CATEGORIES.map(category => `
+                    <label class="check-row">${category}<input type="checkbox" name="category" value="${category}" ${filters.categories.includes(category) ? "checked" : ""}></label>
+                `).join("")}</div>
+            </section>
+            <label>Ordenar publicações<select name="order">
+                <option value="recent" ${filters.order === "recent" ? "selected" : ""}>Mais recentes</option>
+                <option value="oldest" ${filters.order === "oldest" ? "selected" : ""}>Mais antigas</option>
+                <option value="popular" ${filters.order === "popular" ? "selected" : ""}>Mais populares</option>
+            </select></label>
+            <div class="form-actions"><button class="primary-btn" type="submit">Aplicar filtros</button><button class="secondary-btn" type="button" id="clear-filters">Limpar filtros</button></div>
+        </form>`);
+    document.getElementById("filters-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const selected = [...event.currentTarget.querySelectorAll('input[name="category"]:checked')].map(input => input.value);
+        filters = { categories: selected, order: event.currentTarget.order.value };
+        saveStore(STORAGE.filters, filters);
+        closeModal();
+        renderFeed();
+        notify("Filtros aplicados.");
+    });
+    document.getElementById("clear-filters").addEventListener("click", () => {
+        filters = structuredClone(defaults.filters);
+        saveStore(STORAGE.filters, filters);
+        closeModal();
+        renderFeed();
+        notify("Filtros limpos.");
+    });
+}
+
+function openPublish() {
+    openModal("Criar publicação", `
+        <form class="panel-form" id="publish-form">
+            <label>O que está acontecendo no bairro?<textarea name="text" rows="5" maxlength="1200" required placeholder="Conte o que você viu ou vivenciou..."></textarea></label>
+            <div class="location-form-card">
+                <div class="location-form-heading"><strong>Localização da ocorrência</strong><small>Como o Olho no Bairro atende somente a Zona Leste de São Paulo, informe o bairro e a rua.</small></div>
+                <label>Bairro <span class="required-mark">obrigatório</span><input name="neighborhood" list="east-zone-neighborhoods" required autocomplete="off" placeholder="Escolha ou digite o bairro"><datalist id="east-zone-neighborhoods">${["Água Rasa","Aricanduva","Artur Alvim","Belém","Brás","Cangaíba","Carrão","Cidade Líder","Cidade Tiradentes","Ermelino Matarazzo","Guaianases","Itaim Paulista","Itaquera","Jardim Helena","José Bonifácio","Lajeado","Mooca","Pari","Parque do Carmo","Penha","Ponte Rasa","São Lucas","São Mateus","São Miguel Paulista","Sapopemba","Tatuapé","Vila Curuçá","Vila Formosa","Vila Jacuí","Vila Matilde","Vila Prudente"].map(name => `<option value="${name}"></option>`).join("")}</datalist></label>
+                <label>Rua <span class="required-mark">obrigatória</span><input name="street" required autocomplete="street-address" placeholder="Digite o nome da rua"></label>
+                <label>Ponto de referência <span class="optional-mark">opcional</span><input name="reference" maxlength="160" placeholder="Ex.: próximo à estação, escola ou comércio"></label>
+            </div>
+            <label>Categoria<select name="category" required>${CATEGORIES.map(category => `<option value="${category}">${category}</option>`).join("")}</select></label>
+            <label>Adicionar imagem (opcional)<input name="image" type="file" accept="image/*"><small>Imagem de até 1,2 MB. A publicação ficará salva apenas neste navegador.</small></label>
+            <div id="publish-image-preview"></div>
+            <div class="local-warning">Esta publicação ainda não ficará visível para outros moradores. Para isso, será necessário conectar o site a um servidor e banco de dados.</div>
+            <div class="form-actions"><button class="primary-btn" type="submit">Publicar neste dispositivo</button></div>
+        </form>`);
+    const form = document.getElementById("publish-form");
+    form.image.addEventListener("change", async () => {
+        const file = form.image.files[0];
+        const preview = document.getElementById("publish-image-preview");
+        if (!file) { preview.innerHTML = ""; return; }
+        if (file.size > 1200000) {
+            form.image.value = "";
+            preview.innerHTML = "";
+            notify("Escolha uma imagem de até 1,2 MB.");
+            return;
+        }
+        const data = await fileToDataURL(file);
+        preview.innerHTML = `<img class="post-preview" src="${data}" alt="Prévia da imagem">`;
+    });
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const text = form.text.value.trim();
+        const neighborhood = form.neighborhood.value.trim();
+        const street = form.street.value.trim();
+        const reference = form.reference.value.trim();
+        if (!text) { notify("Escreva o que está acontecendo antes de publicar."); form.text.focus(); return; }
+        if (!neighborhood) { notify("Você precisa informar o bairro para publicar."); form.neighborhood.focus(); return; }
+        if (!street) { notify("Você precisa informar a rua para publicar."); form.street.focus(); return; }
+        const file = form.image.files[0];
+        let image = "";
+        if (file) {
+            if (file.size > 1200000) { notify("Imagem muito grande."); return; }
+            image = await fileToDataURL(file);
+        }
+        posts.push({
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            text, neighborhood, street, reference, category: form.category.value, image, createdAt: Date.now(), likes: 0, reposts: 0, comments: [], authorUsername: profile.username
+        });
+        if (saveStore(STORAGE.posts, posts)) {
+            filters.categories = [...new Set([...filters.categories, form.category.value])];
+            saveStore(STORAGE.filters, filters);
+            closeModal();
+            activeView = "home";
+            renderFeed();
+            notify("Publicação salva neste dispositivo.");
+        }
+    });
+}
+
+function openFavorites() {
+    const saved = posts.filter(post => favorites.includes(post.id));
+    const content = saved.length ? `<div class="favorites-list">${saved.map(post => `
+        <article class="favorite-item"><strong>${escapeHTML(post.category)}</strong>
+            <p>${escapeHTML(post.text)}</p>
+            <button class="text-btn" type="button" data-remove-favorite="${post.id}">Remover dos favoritos</button>
+        </article>`).join("")}</div>` : emptyState("Nenhum favorito ainda", "Quando você favoritar uma publicação, ela aparecerá nesta área.", "♡");
+    openModal("Publicações favoritas", content, true);
+}
+
+function openChat() {
+    openModal("Chat", `
+        ${emptyState("Suas conversas aparecerão aqui", "O chat ainda precisa de contas de usuários, servidor e banco de dados para enviar e receber mensagens reais.", "▤")}
+        <div class="local-warning">Não há conversas fictícias nesta versão. O botão está ligado e abre este painel informativo.</div>`, true);
+}
+
+function fileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Falha ao ler imagem."));
+        reader.readAsDataURL(file);
+    });
+}
+
+function cropProfilePhoto(dataUrl, zoom = 1, horizontal = 50, vertical = 50) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+            const canvas = document.createElement("canvas");
+            const size = 512; canvas.width = size; canvas.height = size;
+            const context = canvas.getContext("2d");
+            const base = Math.max(size / image.width, size / image.height);
+            const scale = base * zoom;
+            const width = image.width * scale, height = image.height * scale;
+            const overflowX = Math.max(0, width - size), overflowY = Math.max(0, height - size);
+            const x = -(overflowX * horizontal / 100), y = -(overflowY * vertical / 100);
+            context.drawImage(image, x, y, width, height);
+            resolve(canvas.toDataURL("image/jpeg", .88));
+        };
+        image.onerror = () => reject(new Error("Imagem inválida."));
+        image.src = dataUrl;
+    });
+}
+
+function showHome() {
+    activeView = "home";
+    closeModal();
+    if (searchInput) searchInput.value = "";
+    renderFeed();
+    window.scrollTo({ top: 0, behavior: settings.reduceMotion ? "auto" : "smooth" });
+    notify("Você está no Início.");
+}
+
+document.querySelectorAll(".bottom-island [data-action]").forEach(button => {
+    button.addEventListener("click", () => {
+        const action = button.dataset.action;
+        if (action === "profile") openProfile();
+        if (action === "settings") openSettings();
+        if (action === "filters") openFilters();
+        if (action === "publish") openPublish();
+        if (action === "home") showHome();
+        if (action === "favorites") openFavorites();
+        if (action === "chat") openChat();
+    });
+});
+
+document.getElementById("close-modal").addEventListener("click", closeModal);
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+});
+
+feed.addEventListener("click", event => {
+    const likeButton = event.target.closest("[data-like]");
+    if (likeButton) {
+        const id = likeButton.dataset.like, post = posts.find(item => item.id === id);
+        if (!post) return;
+        const liked = reactions.liked.includes(id);
+        reactions.liked = liked ? reactions.liked.filter(item => item !== id) : [...reactions.liked, id];
+        post.likes = Math.max(0, (post.likes || 0) + (liked ? -1 : 1));
+        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts); renderFeed(); return;
+    }
+    const repostButton = event.target.closest("[data-repost]");
+    if (repostButton) {
+        const id = repostButton.dataset.repost, post = posts.find(item => item.id === id);
+        if (!post) return;
+        if (reactions.reposted.includes(id)) { notify("Você já republicou esta publicação."); return; }
+        reactions.reposted.push(id); post.reposts = (post.reposts || 0) + 1;
+        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts); renderFeed(); notify("Publicação republicada no seu feed."); return;
+    }
+    const favoriteButton = event.target.closest("[data-favorite]");
+    if (favoriteButton) {
+        const id = favoriteButton.dataset.favorite;
+        favorites = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
+        saveStore(STORAGE.favorites, favorites);
+        renderFeed();
+        return;
+    }
+
+    const deleteButton = event.target.closest("[data-delete-post]");
+    if (deleteButton) {
+        const id = deleteButton.dataset.deletePost;
+        if (!window.confirm("Tem certeza de que deseja apagar esta publicação?")) return;
+        posts = posts.filter(post => post.id !== id);
+        favorites = favorites.filter(item => item !== id);
+        reactions.liked = reactions.liked.filter(item => item !== id);
+        reactions.reposted = reactions.reposted.filter(item => item !== id);
+        saveStore(STORAGE.reactions, reactions);
+        saveStore(STORAGE.posts, posts);
+        saveStore(STORAGE.favorites, favorites);
+        renderFeed();
+        notify("Publicação apagada neste dispositivo.");
+        return;
+    }
+
+    const followButton = event.target.closest("[data-follow]");
+    if (followButton) {
+        const username = followButton.dataset.follow;
+        reactions.following = reactions.following.includes(username) ? reactions.following.filter(item => item !== username) : [...reactions.following, username];
+        saveStore(STORAGE.reactions, reactions); renderFeed();
+        notify(reactions.following.includes(username) ? "Agora você está seguindo este perfil." : "Você deixou de seguir este perfil."); return;
+    }
+    const commentLike = event.target.closest("[data-comment-like]");
+    if (commentLike) {
+        const post = posts.find(item => item.id === commentLike.dataset.commentLike);
+        const comment = post?.comments?.find(item => item.id === commentLike.dataset.commentId);
+        if (!comment) return;
+        comment.likedBy = comment.likedBy || [];
+        const alreadyLiked = comment.likedBy.includes(profile.username);
+        comment.likedBy = alreadyLiked ? comment.likedBy.filter(item => item !== profile.username) : [...comment.likedBy, profile.username];
+        comment.likes = Math.max(0, (comment.likes || 0) + (alreadyLiked ? -1 : 1));
+        openCommentPosts.add(post.id); saveStore(STORAGE.posts, posts); renderFeed(); return;
+    }
+
+    const toggleComments = event.target.closest("[data-toggle-comments]");
+    if (toggleComments) {
+        const postId = toggleComments.dataset.toggleComments;
+        // Mantém apenas um painel aberto e renderiza-o fora do fluxo da publicação.
+        openCommentPosts.clear();
+        openCommentPosts.add(postId);
+        renderFeed();
+        const area = feed.querySelector(`[data-comments-area="${postId}"]`);
+        if (area) area.querySelector("input")?.focus({ preventScroll: true });
+        return;
+    }
+    const closeComments = event.target.closest("[data-close-comments]");
+    if (closeComments) {
+        const area = feed.querySelector(`[data-comments-area="${closeComments.dataset.closeComments}"]`);
+        if (area) area.hidden = true;
+        openCommentPosts.delete(closeComments.dataset.closeComments);
+        return;
+    }
+});
+
+feed.addEventListener("submit", event => {
+    const form = event.target.closest("[data-comment-form]");
+    if (!form) return;
+    event.preventDefault();
+    const text = form.comment.value.trim();
+    if (!text) return;
+    const post = posts.find(item => item.id === form.dataset.commentForm);
+    if (!post) return;
+    post.comments = [...(post.comments || []), {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        author: profile.name, authorUsername: profile.username, text, createdAt: Date.now(), likes: 0, likedBy: []
+    }];
+    openCommentPosts.add(post.id);
+    if (saveStore(STORAGE.posts, posts)) {
+        renderFeed();
+        notify("Comentário adicionado.");
+    }
+});
+
+modalContent.addEventListener("click", event => {
+    const tab = event.target.closest("[data-profile-tab]");
+    if (tab) { openProfile(tab.dataset.profileTab); return; }
+    const edit = event.target.closest("[data-edit-post]");
+    if (edit) { openEditPost(edit.dataset.editPost); return; }
+    const unrepost = event.target.closest("[data-unrepost]");
+    if (unrepost) {
+        const id = unrepost.dataset.unrepost;
+        reactions.reposted = reactions.reposted.filter(item => item !== id);
+        const post = posts.find(item => item.id === id);
+        if (post) post.reposts = Math.max(0, (post.reposts || 0) - 1);
+        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts);
+        renderFeed(); openProfile("reposts"); notify("Republicação removida do seu perfil."); return;
+    }
+    const editComment = event.target.closest("[data-edit-comment]");
+    if (editComment) { openEditComment(editComment.dataset.editComment, editComment.dataset.commentId); return; }
+    const deleteComment = event.target.closest("[data-delete-comment]");
+    if (deleteComment) {
+        const post = posts.find(item => item.id === deleteComment.dataset.deleteComment);
+        if (!post || !window.confirm("Apagar este comentário?")) return;
+        post.comments = (post.comments || []).filter(comment => comment.id !== deleteComment.dataset.commentId);
+        saveStore(STORAGE.posts, posts); renderFeed(); openProfile("comments"); notify("Comentário apagado."); return;
+    }
+    const deleteOwn = event.target.closest("[data-profile-delete]");
+    if (deleteOwn) {
+        const id = deleteOwn.dataset.profileDelete;
+        if (!window.confirm("Apagar esta publicação permanentemente deste navegador?")) return;
+        posts = posts.filter(post => post.id !== id); favorites = favorites.filter(item => item !== id);
+        reactions.liked = reactions.liked.filter(item => item !== id); reactions.reposted = reactions.reposted.filter(item => item !== id);
+        saveStore(STORAGE.posts, posts); saveStore(STORAGE.favorites, favorites); saveStore(STORAGE.reactions, reactions);
+        renderFeed(); openProfile("posts"); notify("Publicação apagada."); return;
+    }
+    const button = event.target.closest("[data-remove-favorite]");
+    if (!button) return;
+    favorites = favorites.filter(id => id !== button.dataset.removeFavorite);
+    saveStore(STORAGE.favorites, favorites); openFavorites(); renderFeed();
+});
+
+searchInput.addEventListener("input", renderFeed);
+
+document.querySelector(".logo").addEventListener("click", event => {
+    event.preventDefault();
+    showHome();
+});
+
+document.getElementById("about-us-button").addEventListener("click", () => {
+    openModal("Sobre nós", `<div class="about-copy">
+        <p class="about-lead"><strong>O Olho no Bairro</strong> é um projeto comunitário criado para aproximar quem vive, circula e participa do dia a dia da Zona Leste de São Paulo. A ideia parte de algo muito simples: os moradores são testemunhas do que acontece nas ruas e também são parte essencial da construção de uma comunidade mais informada.</p>
+
+        <h3>Como nasceu o projeto?</h3>
+        <p>Muitas informações importantes surgem primeiro na rotina de quem mora no bairro: uma via com problemas, uma mudança no trânsito, uma situação que merece atenção, um evento comunitário ou uma iniciativa que vale a pena divulgar. Porém, esses relatos costumam ficar espalhados em conversas, grupos e redes diferentes. Com isso, nem sempre chegam às pessoas que poderiam se beneficiar da informação.</p>
+        <p>O Olho no Bairro nasceu para reunir essas vozes em um só espaço. O projeto propõe uma plataforma de comunicação local, com uma experiência familiar de rede social, mas com o olhar voltado para o território e para os assuntos que fazem parte da vida cotidiana.</p>
+
+        <h3>Por que olhar para a Zona Leste?</h3>
+        <p>A Zona Leste é formada por bairros com histórias, identidades, necessidades e iniciativas próprias. São Mateus é o ponto de partida e uma referência importante para o desenvolvimento da proposta. A intenção é valorizar o conhecimento de quem vive na região e permitir que as informações circulem entre os bairros, respeitando as particularidades de cada comunidade.</p>
+        <p>Conhecer o que acontece perto de casa ajuda as pessoas a se orientarem melhor, encontrarem serviços, acompanharem acontecimentos e perceberem que problemas e soluções locais também merecem espaço e visibilidade.</p>
+
+        <h3>Nosso objetivo</h3>
+        <p>O principal objetivo é fortalecer a comunicação entre moradores, facilitar o compartilhamento de informações úteis e dar visibilidade tanto aos desafios quanto às boas iniciativas da região. Queremos que o site seja um ponto de encontro digital para quem deseja informar, acompanhar, participar e contribuir.</p>
+        <p>Entre os assuntos que podem aparecer estão trânsito e mobilidade, infraestrutura, conservação de ruas e espaços públicos, segurança comunitária, serviços, comércio local, eventos, cultura, clima, projetos sociais e acontecimentos positivos do bairro.</p>
+
+        <h3>Como funciona?</h3>
+        <p>As pessoas podem criar publicações descrevendo o que presenciaram ou desejam compartilhar. Para ajudar a situar cada informação, a publicação identifica o bairro e a rua, além de permitir um ponto de referência complementar. Também é possível adicionar uma imagem para contextualizar o relato.</p>
+        <p>Quem acompanha o feed pode curtir, comentar, salvar e republicar conteúdos. O perfil reúne as publicações e atividades de cada pessoa, enquanto as ferramentas de busca e filtros ajudam a encontrar assuntos e informações de interesse.</p>
+
+        <h3>Uma comunidade que participa</h3>
+        <p>O valor do Olho no Bairro está na participação responsável. Uma informação clara, contextualizada e respeitosa pode ajudar outras pessoas a compreender uma situação e acompanhar o que acontece na região. Por isso, é importante evitar boatos, expor dados pessoais ou publicar acusações sem comprovação. Sempre que possível, relatos devem distinguir fatos observados de opiniões ou informações ainda não confirmadas.</p>
+
+        <h3>Nosso compromisso e nossos limites</h3>
+        <p>O Olho no Bairro é um espaço comunitário de troca de informações. Ele não substitui órgãos públicos, canais oficiais de atendimento, serviços de emergência ou os procedimentos adequados para denúncias. Em situações urgentes, os moradores devem procurar diretamente os serviços responsáveis.</p>
+        <p>O projeto também busca respeitar a diversidade de opiniões e experiências da região. A proposta é incentivar conversas construtivas, preservar a dignidade das pessoas e manter o foco no interesse coletivo.</p>
+
+        <h3>O que queremos construir</h3>
+        <p>Queremos contribuir para uma Zona Leste mais conectada, na qual as pessoas encontrem informações locais com facilidade, conheçam iniciativas próximas e tenham mais oportunidades de participar da vida comunitária. Cada publicação pode acrescentar uma pequena parte ao retrato coletivo do bairro.</p>
+        <p class="about-signature"><strong>Olho no Bairro: a informação acontece onde a vida acontece.</strong></p>
+    </div>`, false);
+});
+
+applySettings();
+renderFeed();
+
+</script>
+</body>
+</html>
