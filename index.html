@@ -383,6 +383,20 @@ function openSettings() {
     const n = settings.notifications;
     openModal("Configurações", `
         <form class="panel-form" id="settings-form">
+            <section class="settings-section account-highlight" id="account-settings-section">
+                <h3>Conta e acesso</h3>
+                <div id="auth-status" class="local-warning">Verificando sua sessão...</div>
+                <div class="panel-form" id="auth-form">
+                    <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="seuemail@exemplo.com" required></label>
+                    <label>Senha<input type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
+                    <div class="form-actions">
+                        <button class="primary-btn" type="button" id="auth-login">Entrar</button>
+                        <button class="secondary-btn" type="button" id="auth-signup">Criar conta</button>
+                    </div>
+                </div>
+                <div class="form-actions"><button class="secondary-btn" type="button" id="auth-logout" hidden>Sair da conta</button></div>
+                <p class="local-warning">O login e o cadastro usam o Supabase. A sincronização das publicações e demais atividades será conectada na próxima etapa.</p>
+            </section>
             <section class="settings-section">
                 <h3>Aparência</h3>
                 <label>Tema<select name="theme"><option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Escuro</option><option value="light" ${settings.theme === "light" ? "selected" : ""}>Claro</option></select></label>
@@ -406,20 +420,7 @@ function openSettings() {
                 <label>Região principal<input name="region" maxlength="60" value="${escapeHTML(settings.region)}"></label>
                 <label>Idioma<select name="language"><option value="pt-BR" selected>Português (Brasil)</option><option value="en" disabled>Inglês (tradução ainda não disponível)</option></select></label>
             </section>
-            <section class="settings-section" id="account-settings-section">
-                <h3>Conta e acesso</h3>
-                <div id="auth-status" class="local-warning">Verificando sua sessão...</div>
-                <div class="panel-form" id="auth-form">
-                    <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="seuemail@exemplo.com" required></label>
-                    <label>Senha<input type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
-                    <div class="form-actions">
-                        <button class="primary-btn" type="button" id="auth-login">Entrar</button>
-                        <button class="secondary-btn" type="button" id="auth-signup">Criar conta</button>
-                    </div>
-                </div>
-                <div class="form-actions"><button class="secondary-btn" type="button" id="auth-logout" hidden>Sair da conta</button></div>
-                <p class="local-warning">O login e o cadastro usam o Supabase. A sincronização das publicações e demais atividades será conectada na próxima etapa.</p>
-            </section>
+
             <div class="form-actions"><button class="primary-btn" type="submit">Salvar configurações</button><button class="secondary-btn" type="button" id="reset-settings">Restaurar padrão</button></div>
         </form>`, true);
     document.getElementById("settings-form").addEventListener("submit", event => {

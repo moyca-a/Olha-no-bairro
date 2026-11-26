@@ -1802,3 +1802,50 @@ html[data-theme="light"] .comments-area .comment-form { border-color: var(--line
 
 /* Respeita o atributo hidden nos controles de autenticação. */
 [hidden] { display: none !important; }
+
+
+/* Destaque da área de login no topo das configurações */
+#account-settings-section.account-highlight {
+    position: relative;
+    margin: 0 0 24px;
+    padding: 22px;
+    border: 1px solid rgba(121, 0, 222, .72);
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(121, 0, 222, .16), rgba(166, 145, 222, .055) 62%, rgba(43, 43, 43, .42));
+    box-shadow: 0 0 0 1px rgba(121, 0, 222, .10), 0 12px 34px rgba(0, 0, 0, .20);
+}
+#account-settings-section.account-highlight h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    color: #C9A5FF;
+    font-size: 1.08rem;
+}
+#account-settings-section.account-highlight h3::before {
+    content: "◎";
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(121, 0, 222, .25);
+    border: 1px solid rgba(166, 145, 222, .35);
+}
+#account-settings-section.account-highlight #auth-status {
+    margin-bottom: 14px;
+    border-color: rgba(166, 145, 222, .28);
+}
+#account-settings-section.account-highlight #auth-login {
+    min-width: 112px;
+    box-shadow: 0 5px 18px rgba(121, 0, 222, .25);
+}
+#account-settings-section.account-highlight .local-warning:last-child {
+    margin: 14px 0 0;
+    opacity: .82;
+}
+html[data-theme="light"] #account-settings-section.account-highlight {
+    background: linear-gradient(135deg, rgba(121, 0, 222, .10), rgba(166, 145, 222, .08));
+    border-color: rgba(121, 0, 222, .48);
+}
+html[data-theme="light"] #account-settings-section.account-highlight h3 { color: #6500B8; }
