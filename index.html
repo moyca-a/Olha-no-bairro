@@ -79,11 +79,13 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script>
 /* ==================================================
    OLHO NO BAIRRO
-   Interações funcionais no navegador
-   Os dados são locais: não há sincronização sem backend.
+   Interface original + autenticação Supabase disponível nas Configurações.
+   Publicações e interações ainda serão migradas em etapa própria.
    ================================================== */
 
 const STORAGE = {
@@ -404,7 +406,20 @@ function openSettings() {
                 <label>Região principal<input name="region" maxlength="60" value="${escapeHTML(settings.region)}"></label>
                 <label>Idioma<select name="language"><option value="pt-BR" selected>Português (Brasil)</option><option value="en" disabled>Inglês (tradução ainda não disponível)</option></select></label>
             </section>
-            <div class="local-warning">Estas preferências são aplicadas e salvas neste navegador. Privacidade, notificações e permissões só terão efeito entre usuários quando houver contas e backend.</div>
+            <section class="settings-section" id="account-settings-section">
+                <h3>Conta e acesso</h3>
+                <div id="auth-status" class="local-warning">Verificando sua sessão...</div>
+                <div class="panel-form" id="auth-form">
+                    <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="seuemail@exemplo.com" required></label>
+                    <label>Senha<input type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
+                    <div class="form-actions">
+                        <button class="primary-btn" type="button" id="auth-login">Entrar</button>
+                        <button class="secondary-btn" type="button" id="auth-signup">Criar conta</button>
+                    </div>
+                </div>
+                <div class="form-actions"><button class="secondary-btn" type="button" id="auth-logout" hidden>Sair da conta</button></div>
+                <p class="local-warning">O login e o cadastro usam o Supabase. A sincronização das publicações e demais atividades será conectada na próxima etapa.</p>
+            </section>
             <div class="form-actions"><button class="primary-btn" type="submit">Salvar configurações</button><button class="secondary-btn" type="button" id="reset-settings">Restaurar padrão</button></div>
         </form>`, true);
     document.getElementById("settings-form").addEventListener("submit", event => {
@@ -438,6 +453,76 @@ function openSettings() {
         applySettings();
         openSettings();
         notify("Configurações restauradas.");
+    });
+
+    // Autenticação Supabase exibida dentro de Configurações.
+    const authForm = document.getElementById("auth-form");
+    const authStatus = document.getElementById("auth-status");
+    const logoutButton = document.getElementById("auth-logout");
+    const signupButton = document.getElementById("auth-signup");
+    const loginButton = document.getElementById("auth-login");
+    const supabaseClient = window.olhoSupabase;
+
+    const refreshAuthStatus = async () => {
+        if (!supabaseClient) {
+            authStatus.textContent = "Não foi possível carregar a conexão com o Supabase. Confira sua conexão e atualize a página.";
+            loginButton.disabled = signupButton.disabled = true;
+            return null;
+        }
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) {
+            authStatus.textContent = "Não foi possível verificar a sessão: " + error.message;
+            return null;
+        }
+        const user = data.session?.user;
+        authStatus.textContent = user ? `Conectado como ${user.email}` : "Você ainda não entrou. Entre ou crie uma conta para começar.";
+        logoutButton.hidden = !user;
+        authForm.hidden = Boolean(user);
+        return user;
+    };
+
+    refreshAuthStatus();
+    loginButton.addEventListener("click", async () => {
+        if (!supabaseClient) return notify("A conexão com o Supabase não foi carregada.");
+        const email = authForm.querySelector('[name="email"]').value.trim();
+        const password = authForm.querySelector('[name="password"]').value;
+        loginButton.disabled = true;
+        try {
+            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            notify("Login realizado com sucesso.");
+            await refreshAuthStatus();
+        } catch (error) {
+            authStatus.textContent = error.message || "Não foi possível entrar.";
+        } finally { loginButton.disabled = false; }
+    });
+    signupButton.addEventListener("click", async () => {
+        if (!supabaseClient) return notify("A conexão com o Supabase não foi carregada.");
+        const email = authForm.querySelector('[name="email"]').value.trim();
+        const password = authForm.querySelector('[name="password"]').value;
+        if (!email || !password || password.length < 6) {
+            authStatus.textContent = "Informe um e-mail válido e uma senha com pelo menos 6 caracteres.";
+            return;
+        }
+        signupButton.disabled = true;
+        try {
+            const { data, error } = await supabaseClient.auth.signUp({
+                email, password,
+                options: { emailRedirectTo: window.location.origin + window.location.pathname }
+            });
+            if (error) throw error;
+            authStatus.textContent = data.session ? "Conta criada e conectada!" : "Cadastro iniciado. Confira seu e-mail para confirmar a conta.";
+        } catch (error) {
+            authStatus.textContent = error.message || "Não foi possível criar a conta.";
+        } finally { signupButton.disabled = false; }
+    });
+    logoutButton.addEventListener("click", async () => {
+        if (!supabaseClient) return;
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) { authStatus.textContent = error.message; return; }
+        authStatus.textContent = "Você saiu da sua conta.";
+        await refreshAuthStatus();
+        notify("Você saiu da conta.");
     });
 }
 

@@ -1798,3 +1798,7 @@ html[data-theme="light"] .comments-area .comment-form { border-color: var(--line
     border-radius: 0 12px 12px 0;
     background: var(--surface-2);
 }
+
+
+/* Respeita o atributo hidden nos controles de autenticação. */
+[hidden] { display: none !important; }
