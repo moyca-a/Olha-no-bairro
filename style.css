@@ -116,6 +116,17 @@ button {
 }
 
 .topbar { gap: 20px; }
+.topbar-links { display:flex; align-items:center; gap:10px; margin-left:auto; }
+.auth-nav-primary { background:var(--purple); border-color:var(--purple); color:#fff; box-shadow:0 5px 18px #62009C40; }
+.auth-nav-primary:hover { background:#7900B8; border-color:var(--orange); }
+.auth-page { max-width:520px; margin:0 auto; }
+.auth-intro { display:flex; align-items:center; gap:13px; margin-bottom:18px; }
+.auth-intro p { margin:0; color:var(--text); font-weight:700; font-size:16px; }
+.auth-symbol { display:grid; place-items:center; width:42px; height:42px; border-radius:13px; color:#fff; background:var(--purple); font-size:23px; }
+.auth-submit { width:100%; margin-top:5px; }
+.auth-switch { text-align:center; margin-top:18px; color:var(--muted); font-size:13px; }
+.auth-switch button { border:0; background:none; color:var(--orange); font-weight:800; cursor:pointer; padding:4px 6px; }
+.auth-note { margin-top:18px; }
 .about-us-link {
     border: 1px solid #62009C88;
     color: var(--text);
@@ -439,7 +450,9 @@ main {
     }
     .logo { width:54px; height:54px; }
     .logo-mark { width:41px; height:41px; }
-    .about-us-link { padding:9px 14px; }
+    .topbar-links { gap:6px; }
+    .about-us-link { padding:9px 11px; font-size:12px; }
+    .auth-nav-link { padding-inline:10px; }
 
     main {
         width: calc(100% - 28px);
@@ -1849,3 +1862,44 @@ html[data-theme="light"] #account-settings-section.account-highlight {
     border-color: rgba(121, 0, 222, .48);
 }
 html[data-theme="light"] #account-settings-section.account-highlight h3 { color: #6500B8; }
+
+@media (max-width: 390px) {
+    .topbar { padding-inline:10px; gap:8px; }
+    .topbar-links { gap:4px; }
+    .about-us-link { padding:8px 9px; font-size:11px; }
+}
+
+
+/* Cadastro e login aparecem como janela central, não como painel lateral. */
+.modal-backdrop.auth-modal-mode {
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    background: rgba(0, 0, 0, .78);
+    pointer-events: auto;
+}
+.modal-backdrop.auth-modal-mode .modal-card {
+    width: min(480px, 100%);
+    height: auto;
+    max-height: min( min(760px, calc(100vh - 44px)), 92vh);
+    border-radius: 20px;
+    border: 1px solid #62009C88;
+    box-shadow: 0 24px 90px #000B, 0 0 35px #62009C22;
+    transform: translateY(14px) scale(.985);
+}
+.modal-backdrop.auth-modal-mode.open .modal-card {
+    transform: translateY(0) scale(1);
+}
+.modal-backdrop.auth-modal-mode .modal-content {
+    overflow-y: auto;
+}
+.auth-switch[hidden] { display: none !important; }
+@media (max-width: 600px) {
+    .modal-backdrop.auth-modal-mode { padding: 16px; }
+    .modal-backdrop.auth-modal-mode .modal-card {
+        width: 100%;
+        max-height: calc(100vh - 32px);
+        height: auto;
+        border-radius: 18px;
+    }
+}

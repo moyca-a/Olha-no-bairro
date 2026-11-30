@@ -13,7 +13,11 @@
         <a class="logo" href="#inicio" aria-label="Olho no Bairro, início">
             <span class="logo-mark"></span>
         </a>
-        <button class="about-us-link" id="about-us-button" type="button">Sobre nós</button>
+        <div class="topbar-links" aria-label="Acesso e informações">
+            <button class="about-us-link" id="about-us-button" type="button">Sobre nós</button>
+            <button class="about-us-link auth-nav-link" id="signup-nav-button" type="button">Cadastrar</button>
+            <button class="about-us-link auth-nav-link auth-nav-primary" id="login-nav-button" type="button">Entrar</button>
+        </div>
     </header>
 
     <!-- Conteúdo principal -->
@@ -181,6 +185,7 @@ function applySettings() {
 
 function openModal(title, content, sidePanel = false) {
     modal.classList.toggle("side-panel-mode", sidePanel);
+    modal.classList.toggle("auth-modal-mode", title === "Criar sua conta" || title === "Entrar na sua conta");
     modal.classList.toggle("full-screen-mode", title === "Sobre nós");
     modalTitle.textContent = title;
     modalContent.innerHTML = content;
@@ -192,7 +197,9 @@ function openModal(title, content, sidePanel = false) {
 }
 
 function closeModal() {
-    modal.classList.remove("open", "side-panel-mode", "full-screen-mode");
+    // Mantém o modo visual atual durante a animação de saída.
+    // O próximo openModal() define novamente o modo antes de abrir.
+    modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
 }
@@ -227,9 +234,10 @@ function renderFeed() {
         const date = new Date(post.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
         const postAuthorName = post.author || profile.name;
         const postAuthorUsername = post.authorUsername || profile.username;
-        const isOwnPost = postAuthorUsername === profile.username;
+        const isOwnPost = (currentUser && post.userId === currentUser.id) || (!post.userId && postAuthorUsername === profile.username);
         const isFollowingAuthor = reactions.following.includes(postAuthorUsername);
-        const postAvatar = isOwnPost && profile.photo ? `<img class="post-author-avatar" src="${profile.photo}" alt="Foto de ${escapeHTML(postAuthorName)}">` : `<span class="post-author-avatar avatar-fallback" aria-hidden="true">◎</span>`;
+        const avatarUrl = post.authorAvatar || (isOwnPost ? profile.photo : "");
+        const postAvatar = avatarUrl ? `<img class="post-author-avatar" src="${escapeHTML(avatarUrl)}" alt="Foto de ${escapeHTML(postAuthorName)}">` : `<span class="post-author-avatar avatar-fallback" aria-hidden="true">◎</span>`;
         const followControl = isOwnPost ? "" : `<button class="text-btn follow-toggle ${isFollowingAuthor ? "is-following" : ""}" type="button" data-follow="${escapeHTML(postAuthorUsername)}">${isFollowingAuthor ? "Seguindo" : "Seguir"}</button>`;
         return `<article class="post-card" data-post-id="${post.id}">
             <div class="post-meta"><div class="post-author">${postAvatar}<div><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></div></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
@@ -240,7 +248,7 @@ function renderFeed() {
                 <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button">${reposted ? "↻ Republicado" : "↻ Republicar"}</button>
                 <button class="favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button">${isFavorite ? "♥ Salvo" : "♡ Favoritar"}</button>
                 <button class="text-btn" type="button" data-toggle-comments="${post.id}">Comentários (${(post.comments || []).length})</button>
-                <button class="text-btn danger-btn" type="button" data-delete-post="${post.id}">Apagar</button>
+                ${isOwnPost ? `<button class="text-btn danger-btn" type="button" data-delete-post="${post.id}">Apagar</button>` : ""}
             </div>
             <section class="comments-area" data-comments-area="${post.id}" aria-label="Comentários da publicação" ${openCommentPosts.has(post.id) ? "" : "hidden"}>
                 <div class="comments-heading"><strong>Comentários</strong><button class="text-btn" type="button" data-close-comments="${post.id}" aria-label="Fechar comentários">Fechar ×</button></div>
@@ -379,24 +387,182 @@ function openEditPost(id) {
     document.getElementById("cancel-edit").addEventListener("click", () => openProfile("posts"));
 }
 
+
+let currentUser = null;
+let postsChannel = null;
+let remotePostsReady = false;
+
+function mapRemotePost(row, authorProfile = {}) {
+    return {
+        id: row.id,
+        userId: row.user_id,
+        text: row.content || "",
+        neighborhood: row.bairro || "",
+        street: row.rua || "",
+        reference: row.ponto_referencia || "",
+        category: row.category || "Outros",
+        image: row.image_url || "",
+        createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+        updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
+        likes: 0,
+        reposts: 0,
+        comments: [],
+        author: authorProfile.display_name || "Morador",
+        authorUsername: authorProfile.username || "",
+        authorAvatar: authorProfile.avatar_url || ""
+    };
+}
+
+async function loadRemotePosts(showErrors = true) {
+    const client = window.olhoSupabase;
+    if (!client) return false;
+    const { data: authData, error: authError } = await client.auth.getUser();
+    if (authError) {
+        if (showErrors) notify("Não foi possível verificar sua conta: " + authError.message);
+        return false;
+    }
+    currentUser = authData.user || null;
+
+    const { data: rows, error } = await client
+        .from("posts")
+        .select("id,user_id,content,bairro,rua,ponto_referencia,created_at,updated_at,category,image_url")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        if (showErrors) notify("Não foi possível carregar as publicações. Verifique as permissões da tabela posts no Supabase.");
+        console.error("Erro ao carregar posts:", error);
+        return false;
+    }
+
+    const userIds = [...new Set((rows || []).map(row => row.user_id).filter(Boolean))];
+    let profileMap = {};
+    if (userIds.length) {
+        const { data: profileRows, error: profileError } = await client
+            .from("profiles")
+            .select("id,display_name,username,avatar_url")
+            .in("id", userIds);
+        if (!profileError) {
+            profileMap = Object.fromEntries((profileRows || []).map(item => [item.id, item]));
+        } else {
+            console.warn("Não foi possível carregar os perfis dos autores:", profileError);
+        }
+    }
+
+    posts = (rows || []).map(row => mapRemotePost(row, profileMap[row.user_id] || {}));
+    remotePostsReady = true;
+    renderFeed();
+    return true;
+}
+
+function watchRemotePosts() {
+    const client = window.olhoSupabase;
+    if (!client || postsChannel) return;
+    postsChannel = client.channel("olho-posts-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
+            loadRemotePosts(false);
+        })
+        .subscribe();
+}
+
+async function initializeRemotePosts() {
+    await loadRemotePosts();
+    watchRemotePosts();
+}
+
+function openAuth(mode = "login") {
+    const isSignup = mode === "signup";
+    openModal(isSignup ? "Criar sua conta" : "Entrar na sua conta", `
+        <section class="settings-section account-highlight auth-page" id="account-settings-section">
+            <div class="auth-intro"><span class="auth-symbol">◎</span><p>${isSignup ? "Faça parte da comunidade" : "Que bom ter você de volta"}</p></div>
+            <div id="auth-status" class="local-warning" role="status">Verificando sua sessão...</div>
+            <form class="panel-form" id="auth-form">
+                <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="seuemail@exemplo.com" required></label>
+                <label>Senha<input type="password" name="password" autocomplete="${isSignup ? "new-password" : "current-password"}" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
+                <button class="primary-btn auth-submit" type="submit">${isSignup ? "Criar conta" : "Entrar"}</button>
+            </form>
+            <div class="auth-switch">${isSignup ? 'Já tem uma conta? <button type="button" id="switch-auth-mode">Entrar</button>' : 'Ainda não tem uma conta? <button type="button" id="switch-auth-mode">Cadastrar</button>'}</div>
+            <div class="form-actions"><button class="secondary-btn" type="button" id="auth-logout" hidden>Sair da conta</button></div>
+            <p class="local-warning auth-note">O acesso é realizado com segurança pelo Supabase.</p>
+        </section>`, false);
+
+    const authForm = document.getElementById("auth-form");
+    const authStatus = document.getElementById("auth-status");
+    const logoutButton = document.getElementById("auth-logout");
+    const authSwitch = document.querySelector(".auth-switch");
+    const submitButton = authForm.querySelector('button[type="submit"]');
+    const supabaseClient = window.olhoSupabase;
+
+    document.getElementById("switch-auth-mode").addEventListener("click", () => openAuth(isSignup ? "login" : "signup"));
+
+    const refreshAuthStatus = async () => {
+        if (!supabaseClient) {
+            authStatus.textContent = "Não foi possível carregar a conexão com o Supabase. Confira sua conexão e atualize a página.";
+            submitButton.disabled = true;
+            return null;
+        }
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) { authStatus.textContent = "Não foi possível verificar a sessão: " + error.message; return null; }
+        const user = data.session?.user;
+        if (user) {
+            authStatus.textContent = `Conectado como ${user.email}`;
+            authForm.hidden = true;
+            authSwitch.hidden = true;
+            logoutButton.hidden = false;
+        } else {
+            authStatus.textContent = isSignup ? "Preencha os campos para criar sua conta." : "Informe seu e-mail e sua senha para continuar.";
+            authForm.hidden = false;
+            authSwitch.hidden = false;
+            logoutButton.hidden = true;
+        }
+        return user;
+    };
+
+    refreshAuthStatus();
+    authForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!supabaseClient) return notify("A conexão com o Supabase não foi carregada.");
+        const email = authForm.querySelector('[name="email"]').value.trim();
+        const password = authForm.querySelector('[name="password"]').value;
+        if (!email || !password || password.length < 6) {
+            authStatus.textContent = "Informe um e-mail válido e uma senha com pelo menos 6 caracteres.";
+            return;
+        }
+        submitButton.disabled = true;
+        try {
+            if (isSignup) {
+                const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+                if (error) throw error;
+                authStatus.textContent = data.session ? "Conta criada e conectada!" : "Cadastro iniciado. Confira seu e-mail, se a confirmação estiver ativada.";
+                if (data.session) {
+                    await refreshAuthStatus();
+                    await initializeRemotePosts();
+                }
+            } else {
+                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                notify("Login realizado com sucesso.");
+                await refreshAuthStatus();
+                await initializeRemotePosts();
+            }
+        } catch (error) {
+            authStatus.textContent = error.message || (isSignup ? "Não foi possível criar a conta." : "Não foi possível entrar.");
+        } finally { submitButton.disabled = false; }
+    });
+    logoutButton.addEventListener("click", async () => {
+        if (!supabaseClient) return;
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) { authStatus.textContent = error.message; return; }
+        notify("Você saiu da conta.");
+        await refreshAuthStatus();
+        currentUser = null;
+        await loadRemotePosts(false);
+    });
+}
+
 function openSettings() {
     const n = settings.notifications;
     openModal("Configurações", `
         <form class="panel-form" id="settings-form">
-            <section class="settings-section account-highlight" id="account-settings-section">
-                <h3>Conta e acesso</h3>
-                <div id="auth-status" class="local-warning">Verificando sua sessão...</div>
-                <div class="panel-form" id="auth-form">
-                    <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="seuemail@exemplo.com" required></label>
-                    <label>Senha<input type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
-                    <div class="form-actions">
-                        <button class="primary-btn" type="button" id="auth-login">Entrar</button>
-                        <button class="secondary-btn" type="button" id="auth-signup">Criar conta</button>
-                    </div>
-                </div>
-                <div class="form-actions"><button class="secondary-btn" type="button" id="auth-logout" hidden>Sair da conta</button></div>
-                <p class="local-warning">O login e o cadastro usam o Supabase. A sincronização das publicações e demais atividades será conectada na próxima etapa.</p>
-            </section>
             <section class="settings-section">
                 <h3>Aparência</h3>
                 <label>Tema<select name="theme"><option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Escuro</option><option value="light" ${settings.theme === "light" ? "selected" : ""}>Claro</option></select></label>
@@ -456,75 +622,7 @@ function openSettings() {
         notify("Configurações restauradas.");
     });
 
-    // Autenticação Supabase exibida dentro de Configurações.
-    const authForm = document.getElementById("auth-form");
-    const authStatus = document.getElementById("auth-status");
-    const logoutButton = document.getElementById("auth-logout");
-    const signupButton = document.getElementById("auth-signup");
-    const loginButton = document.getElementById("auth-login");
-    const supabaseClient = window.olhoSupabase;
 
-    const refreshAuthStatus = async () => {
-        if (!supabaseClient) {
-            authStatus.textContent = "Não foi possível carregar a conexão com o Supabase. Confira sua conexão e atualize a página.";
-            loginButton.disabled = signupButton.disabled = true;
-            return null;
-        }
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error) {
-            authStatus.textContent = "Não foi possível verificar a sessão: " + error.message;
-            return null;
-        }
-        const user = data.session?.user;
-        authStatus.textContent = user ? `Conectado como ${user.email}` : "Você ainda não entrou. Entre ou crie uma conta para começar.";
-        logoutButton.hidden = !user;
-        authForm.hidden = Boolean(user);
-        return user;
-    };
-
-    refreshAuthStatus();
-    loginButton.addEventListener("click", async () => {
-        if (!supabaseClient) return notify("A conexão com o Supabase não foi carregada.");
-        const email = authForm.querySelector('[name="email"]').value.trim();
-        const password = authForm.querySelector('[name="password"]').value;
-        loginButton.disabled = true;
-        try {
-            const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-            if (error) throw error;
-            notify("Login realizado com sucesso.");
-            await refreshAuthStatus();
-        } catch (error) {
-            authStatus.textContent = error.message || "Não foi possível entrar.";
-        } finally { loginButton.disabled = false; }
-    });
-    signupButton.addEventListener("click", async () => {
-        if (!supabaseClient) return notify("A conexão com o Supabase não foi carregada.");
-        const email = authForm.querySelector('[name="email"]').value.trim();
-        const password = authForm.querySelector('[name="password"]').value;
-        if (!email || !password || password.length < 6) {
-            authStatus.textContent = "Informe um e-mail válido e uma senha com pelo menos 6 caracteres.";
-            return;
-        }
-        signupButton.disabled = true;
-        try {
-            const { data, error } = await supabaseClient.auth.signUp({
-                email, password,
-                options: { emailRedirectTo: window.location.origin + window.location.pathname }
-            });
-            if (error) throw error;
-            authStatus.textContent = data.session ? "Conta criada e conectada!" : "Cadastro iniciado. Confira seu e-mail para confirmar a conta.";
-        } catch (error) {
-            authStatus.textContent = error.message || "Não foi possível criar a conta.";
-        } finally { signupButton.disabled = false; }
-    });
-    logoutButton.addEventListener("click", async () => {
-        if (!supabaseClient) return;
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) { authStatus.textContent = error.message; return; }
-        authStatus.textContent = "Você saiu da sua conta.";
-        await refreshAuthStatus();
-        notify("Você saiu da conta.");
-    });
 }
 
 function openFilters() {
@@ -572,27 +670,24 @@ function openPublish() {
                 <label>Ponto de referência <span class="optional-mark">opcional</span><input name="reference" maxlength="160" placeholder="Ex.: próximo à estação, escola ou comércio"></label>
             </div>
             <label>Categoria<select name="category" required>${CATEGORIES.map(category => `<option value="${category}">${category}</option>`).join("")}</select></label>
-            <label>Adicionar imagem (opcional)<input name="image" type="file" accept="image/*"><small>Imagem de até 1,2 MB. A publicação ficará salva apenas neste navegador.</small></label>
-            <div id="publish-image-preview"></div>
-            <div class="local-warning">Esta publicação ainda não ficará visível para outros moradores. Para isso, será necessário conectar o site a um servidor e banco de dados.</div>
-            <div class="form-actions"><button class="primary-btn" type="submit">Publicar neste dispositivo</button></div>
+            <div class="local-warning">Entre na sua conta para publicar. Nesta etapa, o texto e a localização serão sincronizados; o envio de imagens será conectado ao armazenamento na próxima etapa.</div>
+            <div class="form-actions"><button class="primary-btn" type="submit">Publicar</button></div>
         </form>`);
     const form = document.getElementById("publish-form");
-    form.image.addEventListener("change", async () => {
-        const file = form.image.files[0];
-        const preview = document.getElementById("publish-image-preview");
-        if (!file) { preview.innerHTML = ""; return; }
-        if (file.size > 1200000) {
-            form.image.value = "";
-            preview.innerHTML = "";
-            notify("Escolha uma imagem de até 1,2 MB.");
-            return;
-        }
-        const data = await fileToDataURL(file);
-        preview.innerHTML = `<img class="post-preview" src="${data}" alt="Prévia da imagem">`;
-    });
     form.addEventListener("submit", async event => {
         event.preventDefault();
+        const client = window.olhoSupabase;
+        if (!client) return notify("A conexão com o Supabase não foi carregada.");
+        const { data: authData, error: authError } = await client.auth.getUser();
+        const user = authData?.user;
+        currentUser = user || null;
+        if (authError || !user) {
+            notify("Entre na sua conta antes de publicar.");
+            closeModal();
+            openAuth("login");
+            return;
+        }
+
         const text = form.text.value.trim();
         const neighborhood = form.neighborhood.value.trim();
         const street = form.street.value.trim();
@@ -600,23 +695,46 @@ function openPublish() {
         if (!text) { notify("Escreva o que está acontecendo antes de publicar."); form.text.focus(); return; }
         if (!neighborhood) { notify("Você precisa informar o bairro para publicar."); form.neighborhood.focus(); return; }
         if (!street) { notify("Você precisa informar a rua para publicar."); form.street.focus(); return; }
-        const file = form.image.files[0];
-        let image = "";
-        if (file) {
-            if (file.size > 1200000) { notify("Imagem muito grande."); return; }
-            image = await fileToDataURL(file);
-        }
-        posts.push({
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            text, neighborhood, street, reference, category: form.category.value, image, createdAt: Date.now(), likes: 0, reposts: 0, comments: [], authorUsername: profile.username
-        });
-        if (saveStore(STORAGE.posts, posts)) {
+
+        const submit = form.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        submit.textContent = "Publicando...";
+        try {
+            const { data: profileRow } = await client.from("profiles")
+                .select("id").eq("id", user.id).maybeSingle();
+            if (!profileRow) {
+                const displayName = (user.email || "Morador").split("@")[0].slice(0, 40) || "Morador";
+                const { error: profileInsertError } = await client.from("profiles").insert({
+                    id: user.id, display_name: displayName, username: displayName
+                });
+                if (profileInsertError && profileInsertError.code !== "23505") throw profileInsertError;
+            }
+
+            const { error } = await client.from("posts").insert({
+                user_id: user.id,
+                content: text,
+                bairro: neighborhood,
+                rua: street,
+                ponto_referencia: reference || null,
+                category: form.category.value,
+                image_url: null
+            });
+            if (error) throw error;
+
             filters.categories = [...new Set([...filters.categories, form.category.value])];
             saveStore(STORAGE.filters, filters);
+            await loadRemotePosts(false);
             closeModal();
             activeView = "home";
-            renderFeed();
-            notify("Publicação salva neste dispositivo.");
+            notify("Publicação enviada para o feed!");
+        } catch (error) {
+            console.error("Erro ao publicar:", error);
+            notify(error.message || "Não foi possível publicar. Confira as permissões do Supabase.");
+        } finally {
+            if (submit.isConnected) {
+                submit.disabled = false;
+                submit.textContent = "Publicar";
+            }
         }
     });
 }
@@ -696,7 +814,7 @@ document.addEventListener("keydown", event => {
     if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
 });
 
-feed.addEventListener("click", event => {
+feed.addEventListener("click", async event => {
     const likeButton = event.target.closest("[data-like]");
     if (likeButton) {
         const id = likeButton.dataset.like, post = posts.find(item => item.id === id);
@@ -727,6 +845,11 @@ feed.addEventListener("click", event => {
     if (deleteButton) {
         const id = deleteButton.dataset.deletePost;
         if (!window.confirm("Tem certeza de que deseja apagar esta publicação?")) return;
+        const targetPost = posts.find(post => post.id === id);
+        if (targetPost?.userId) {
+            const { error } = await window.olhoSupabase.from("posts").delete().eq("id", id).eq("user_id", currentUser?.id);
+            if (error) { notify("Não foi possível apagar a publicação: " + error.message); return; }
+        }
         posts = posts.filter(post => post.id !== id);
         favorites = favorites.filter(item => item !== id);
         reactions.liked = reactions.liked.filter(item => item !== id);
@@ -735,7 +858,7 @@ feed.addEventListener("click", event => {
         saveStore(STORAGE.posts, posts);
         saveStore(STORAGE.favorites, favorites);
         renderFeed();
-        notify("Publicação apagada neste dispositivo.");
+        notify("Publicação apagada.");
         return;
     }
 
@@ -842,6 +965,9 @@ document.querySelector(".logo").addEventListener("click", event => {
     showHome();
 });
 
+document.getElementById("signup-nav-button").addEventListener("click", () => openAuth("signup"));
+document.getElementById("login-nav-button").addEventListener("click", () => openAuth("login"));
+
 document.getElementById("about-us-button").addEventListener("click", () => {
     openModal("Sobre nós", `<div class="about-copy">
         <p class="about-lead"><strong>O Olho no Bairro</strong> é um projeto comunitário criado para aproximar quem vive, circula e participa do dia a dia da Zona Leste de São Paulo. A ideia parte de algo muito simples: os moradores são testemunhas do que acontece nas ruas e também são parte essencial da construção de uma comunidade mais informada.</p>
@@ -877,6 +1003,15 @@ document.getElementById("about-us-button").addEventListener("click", () => {
 
 applySettings();
 renderFeed();
+initializeRemotePosts();
+if (window.olhoSupabase) {
+    window.olhoSupabase.auth.onAuthStateChange((event, session) => {
+        currentUser = session?.user || null;
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+            Promise.resolve().then(() => loadRemotePosts(false));
+        }
+    });
+}
 
 </script>
 </body>
