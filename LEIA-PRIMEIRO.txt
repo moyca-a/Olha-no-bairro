@@ -1,0 +1,35 @@
+OLHO NO BAIRRO - ATUALIZAÇÃO SOCIAL E MOBILE
+
+ARQUIVOS
+- index.html: interface e funcionalidades atualizadas
+- style.css: visual escuro, botão de foto e layout mobile
+- supabase-config.js: configuração pública já usada pelo projeto
+- supabase-social.sql: migração das tabelas, permissões, imagens e sincronização
+
+PASSO 1 - SUPABASE
+1. Abra o projeto do Supabase.
+2. Entre em SQL Editor.
+3. Abra o arquivo supabase-social.sql, copie todo o conteúdo e cole no editor.
+4. Clique em Run e aguarde a confirmação de execução.
+
+PASSO 2 - GITHUB
+Substitua os arquivos na raiz do repositório pelos arquivos deste pacote:
+- index.html
+- style.css
+- supabase-config.js
+
+O arquivo SQL é para o Supabase. Não precisa enviá-lo ao GitHub para o site funcionar.
+
+PASSO 3 - TESTE
+1. Abra o site atualizado e entre com uma conta.
+2. Complete o perfil e envie uma foto de perfil.
+3. Em outro navegador ou aparelho, entre com outra conta e escolha outra foto.
+4. Publique com foto, bairro e rua.
+5. Teste curtidas, comentários, curtidas em comentários, republicações, favoritos e seguir.
+
+OBSERVAÇÕES
+- A publicação agora exige texto, bairro, rua, categoria e foto.
+- Fotos de perfil e de publicações ficam no Supabase Storage, separadas por usuário.
+- Curtidas, comentários, republicações, favoritos e seguidores ficam no banco Supabase.
+- O menu inferior no celular abre as funções pelo botão +.
+- A interface fica somente no tema escuro.
