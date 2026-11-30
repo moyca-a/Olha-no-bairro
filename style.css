@@ -1973,3 +1973,98 @@ html, body { background: #0A0A0C; }
     .post-stats { flex-wrap: wrap; }
 }
 
+
+/* Navegação mobile: atalhos sempre visíveis e organizados */
+@media (max-width: 600px) {
+    .bottom-island {
+        width: calc(100% - 16px);
+        max-width: 560px;
+        height: 76px;
+        bottom: max(8px, env(safe-area-inset-bottom));
+        padding: 3px;
+        border-radius: 20px;
+    }
+    .island-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2px;
+        padding: 0 3px;
+        border-radius: 17px;
+    }
+    .island-group {
+        display: flex !important;
+        flex: 1 1 0;
+        min-width: 0;
+        justify-content: space-around;
+        align-items: center;
+        gap: 0;
+    }
+    .island-group-left, .island-group-right { margin: 0; }
+    .island-center {
+        position: static;
+        flex: 0 0 52px;
+        transform: none;
+    }
+    .island-btn {
+        width: 100%;
+        max-width: 52px;
+        height: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 1px;
+        border-radius: 10px;
+        transform: none;
+    }
+    .island-btn:hover, .island-btn:focus-visible { transform: none; }
+    .island-btn svg,
+    .island-btn.profile svg {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+    }
+    .island-btn .tooltip {
+        position: static;
+        display: block;
+        max-width: 100%;
+        padding: 0;
+        color: #D8D0DF;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        font-size: 8px;
+        line-height: 1.05;
+        text-align: center;
+        white-space: normal;
+        opacity: 1;
+        transform: none;
+        overflow-wrap: anywhere;
+    }
+    .island-btn.add {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 50%;
+        transform: none;
+        box-shadow: 0 0 0 3px #0D0D0F, 0 0 17px #7900DE66;
+    }
+    .island-btn.add svg { width: 27px; height: 27px; }
+    .island-btn.add .tooltip { display: none; }
+    .mobile-actions-menu { display: none !important; }
+    main { margin-bottom: 104px; }
+}
+@media (max-width: 360px) {
+    .bottom-island { height: 70px; }
+    .island-center { flex-basis: 46px; }
+    .island-btn { height: 56px; }
+    .island-btn svg, .island-btn.profile svg { width: 19px; height: 19px; flex-basis: 19px; }
+    .island-btn .tooltip { font-size: 7px; }
+    .island-btn.add { width: 43px; height: 43px; }
+    .island-btn.add svg { width: 24px; height: 24px; }
+}
