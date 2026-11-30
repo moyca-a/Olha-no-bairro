@@ -13,7 +13,7 @@ PASSO 1 - SUPABASE
 4. Clique em Run e aguarde a confirmação de execução.
 
 PASSO 2 - GITHUB
-Substitua os arquivos na raiz do repositório pelos arquivos deste pacote:
+Substitua os arquivos na raiz do repositório pelos arquivos deste pacote. Para forçar a atualização do visual no celular, substitua os DOIS arquivos index.html e style.css:
 - index.html
 - style.css
 - supabase-config.js
@@ -31,5 +31,5 @@ OBSERVAÇÕES
 - A publicação agora exige texto, bairro, rua, categoria e foto.
 - Fotos de perfil e de publicações ficam no Supabase Storage, separadas por usuário.
 - Curtidas, comentários, republicações, favoritos e seguidores ficam no banco Supabase.
-- O menu inferior no celular abre as funções pelo botão +.
+- No celular, os atalhos Perfil, Configurações, Filtros, Início, Favoritos e Chat ficam sempre visíveis na barra inferior, com Publicar destacado no centro. O index.html usa versão de cache nova do CSS.
 - A interface fica somente no tema escuro.
