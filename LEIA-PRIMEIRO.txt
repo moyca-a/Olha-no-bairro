@@ -1,17 +1,17 @@
-OLHO NO BAIRRO - PACOTE COMPLETO
+OLHO NO BAIRRO | AJUSTES 01/12/2026
 
-ARQUIVOS:
-- index.html: página principal com a correção do formulário de publicação.
-- style.css: estilos atuais do site.
-- supabase-config.js: conexão pública com o projeto Supabase.
-- supabase-social.sql: estrutura e políticas das funções sociais e armazenamento.
+Arquivos:
+- index.html: versão atualizada da página.
+- style.css: visual, seletor de fotos, modal central, organização do feed e escala de fontes.
+- supabase-config.js: configuração pública já usada no projeto.
+- ajuste-publicacao.sql: migração opcional para ampliar o limite de texto do banco para 1200 caracteres.
 
-COMO ATUALIZAR:
-1. No GitHub, abra o repositório moyca-a/Olha-no-bairro.
-2. Substitua na raiz os arquivos index.html, style.css e supabase-config.js pelos deste pacote.
-3. Faça commit das alterações.
-4. O SQL só deve ser executado se ainda não tiver sido executado com sucesso. Não é necessário rodá-lo novamente a cada atualização do site.
-5. Aguarde o GitHub Pages atualizar e recarregue o site com Ctrl+F5.
+NO PC DO CURSO:
+1. Faça uma cópia dos arquivos atuais do repositório.
+2. Substitua index.html, style.css e supabase-config.js na raiz do repositório.
+3. Faça commit/push no GitHub.
+4. No Supabase SQL Editor, execute ajuste-publicacao.sql uma única vez. Ele só ajusta a regra de tamanho do texto e não apaga publicações.
+5. Aguarde o GitHub Pages atualizar e recarregue com Ctrl+F5.
 
 IMPORTANTE:
-A chave no supabase-config.js é uma chave publishable, própria para uso no navegador. Nunca coloque uma chave secret ou service_role nesse arquivo.
+O envio usa a tabela public.posts e o bucket público post-images já previstos na configuração anterior. Se o Supabase mostrar um erro específico ao publicar, copie a mensagem completa para identificar se é permissão, bucket ou coluna.

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2B2B2B">
     <title>Olho no Bairro | São Mateus</title>
-    <link rel="stylesheet" href="style.css?v=publish-fix-2">
+    <link rel="stylesheet" href="style.css?v=ajustes-20261201">
 </head>
 <body>
     <!-- Cabeçalho: somente a marca do projeto -->
@@ -178,13 +178,15 @@ function formatCommentText(value = "") {
 
 function applySettings() {
     document.documentElement.dataset.theme = settings.theme;
-    document.documentElement.style.setProperty("--user-font-scale", String(Number(settings.fontSize) / 100));
-    document.documentElement.style.fontSize = `${Number(settings.fontSize) / 100 * 16}px`;
+    const scale = Math.max(0.85, Math.min(1.35, Number(settings.fontSize) / 100 || 1));
+    document.documentElement.style.setProperty("--user-font-scale", String(scale));
+    document.documentElement.style.fontSize = "16px";
     document.documentElement.classList.toggle("reduce-motion", Boolean(settings.reduceMotion));
 }
 
-function openModal(title, content, sidePanel = false) {
+function openModal(title, content, sidePanel = false, centered = false) {
     modal.classList.toggle("side-panel-mode", sidePanel);
+    modal.classList.toggle("center-modal-mode", centered);
     modal.classList.toggle("auth-modal-mode", title === "Criar sua conta" || title === "Entrar na sua conta");
     modal.classList.toggle("full-screen-mode", title === "Sobre nós");
     modalTitle.textContent = title;
@@ -227,7 +229,7 @@ function renderFeed() {
 
     feed.innerHTML = visible.map(post => {
         const isFavorite = favorites.includes(post.id);
-        const liked = reactions.liked.includes(post.id);
+        const liked = reactions.liked.includes(post.id) || Boolean(post.likedByCurrentUser);
         const reposted = reactions.reposted.includes(post.id);
         const image = post.image ? `<img class="post-image" src="${post.image}" alt="Imagem da publicação">` : "";
         const location = `<div class="post-location"><span>⌖ ${escapeHTML(post.neighborhood || "Bairro não informado")}</span><span>Rua: ${escapeHTML(post.street || "Não informada")}</span>${post.reference ? `<span>Referência: ${escapeHTML(post.reference)}</span>` : ""}</div>`;
@@ -240,15 +242,15 @@ function renderFeed() {
         const postAvatar = avatarUrl ? `<img class="post-author-avatar" src="${escapeHTML(avatarUrl)}" alt="Foto de ${escapeHTML(postAuthorName)}">` : `<span class="post-author-avatar avatar-fallback" aria-hidden="true">◎</span>`;
         const followControl = isOwnPost ? "" : `<button class="text-btn follow-toggle ${isFollowingAuthor ? "is-following" : ""}" type="button" data-follow="${escapeHTML(postAuthorUsername)}">${isFollowingAuthor ? "Seguindo" : "Seguir"}</button>`;
         return `<article class="post-card" data-post-id="${post.id}">
-            <div class="post-meta"><div class="post-author">${postAvatar}<div><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></div></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
+            <div class="post-meta"><div class="post-author">${postAvatar}<div><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></div></div><div class="post-heading-side"><time class="post-date" datetime="${new Date(post.createdAt).toISOString()}">${date}</time><span class="post-category">${escapeHTML(post.category)}</span>${followControl}</div></div>
             <p class="post-text">${escapeHTML(post.text)}</p>${image}${location}
-            <div class="post-stats"><span>${post.likes || 0} curtida(s)</span><span>${post.reposts || 0} republicação(ões)</span><span>${(post.comments || []).length} comentário(s)</span></div>
-            <div class="post-footer post-actions"><time>${date}</time>
-                <button class="post-action-btn ${liked ? "is-liked" : ""}" data-like="${post.id}" type="button">${liked ? "♥ Curtido" : "♡ Curtir"}</button>
-                <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button">${reposted ? "↻ Republicado" : "↻ Republicar"}</button>
-                <button class="favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button">${isFavorite ? "♥ Salvo" : "♡ Favoritar"}</button>
-                <button class="text-btn" type="button" data-toggle-comments="${post.id}">Comentários (${(post.comments || []).length})</button>
-                ${isOwnPost ? `<button class="text-btn danger-btn" type="button" data-delete-post="${post.id}">Apagar</button>` : ""}
+            <div class="post-stats"><span><strong>${post.likes || 0}</strong> curtidas</span><button type="button" class="post-comment-count" data-toggle-comments="${post.id}"><strong>${(post.comments || []).length}</strong> comentários</button><span><strong>${post.reposts || 0}</strong> republicações</span></div>
+            <div class="post-footer post-actions">
+                <button class="post-action-btn ${liked ? "is-liked" : ""}" data-like="${post.id}" type="button"><span aria-hidden="true">${liked ? "♥" : "♡"}</span><span>Curtir</span></button>
+                <button class="post-action-btn" data-toggle-comments="${post.id}" type="button"><span aria-hidden="true">▢</span><span>Comentar</span></button>
+                <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button"><span aria-hidden="true">↻</span><span>Republicar</span></button>
+                <button class="post-action-btn favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button"><span aria-hidden="true">${isFavorite ? "♥" : "♡"}</span><span>Salvar</span></button>
+                ${isOwnPost ? `<button class="post-action-btn danger-btn" type="button" data-delete-post="${post.id}"><span aria-hidden="true">⋯</span><span>Opções</span></button>` : ""}
             </div>
             <section class="comments-area" data-comments-area="${post.id}" aria-label="Comentários da publicação" ${openCommentPosts.has(post.id) ? "" : "hidden"}>
                 <div class="comments-heading"><strong>Comentários</strong><button class="text-btn" type="button" data-close-comments="${post.id}" aria-label="Fechar comentários">Fechar ×</button></div>
@@ -264,10 +266,12 @@ function openProfile(tab = profileTab) {
     const myPosts = posts.filter(post => !post.authorUsername || post.authorUsername === profile.username);
     const profileDetails = `<form class="panel-form" id="profile-form">
         <div class="profile-preview" id="profile-photo-preview">${photo}<div><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username)}</span></div></div>
-        <label>Nome<input name="name" maxlength="40" required value="${escapeHTML(profile.name)}"></label>
-        <label>Nome do seu bairro<input name="username" maxlength="40" required value="${escapeHTML(profile.username)}" placeholder="Ex.: São Mateus"><small>Informe o bairro que você representa na comunidade.</small></label>
+        <label>Nome<input name="name" maxlength="40" required placeholder="Digite seu nome"></label>
+        <label>Nome do seu bairro<input name="username" maxlength="40" required placeholder="Digite o nome do seu bairro"><small>Informe o bairro que você representa na comunidade.</small></label>
         <label>Biografia<textarea name="bio" rows="3" maxlength="160" placeholder="Conte um pouco sobre você">${escapeHTML(profile.bio)}</textarea></label>
-        <label>Foto de perfil<input name="photo" type="file" accept="image/*"><small>Escolha uma imagem e ajuste o enquadramento antes de salvar.</small></label>
+        <div class="image-upload-section"><label>Foto de perfil</label>
+        <label class="photo-upload-button" for="profile-photo-input"><span class="photo-upload-icon">＋</span><span><strong>Adicionar foto</strong><small>JPG, PNG ou WEBP. Máximo de 1,2 MB.</small></span><input id="profile-photo-input" name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <small>Escolha uma imagem e ajuste o enquadramento antes de salvar.</small></div>
         <div class="photo-adjust-box" id="photo-adjust-box" hidden>
             <div class="photo-adjust-preview"><img id="photo-adjust-image" alt="Prévia ajustável da foto"></div>
             <label>Zoom <input id="photo-zoom" type="range" min="1" max="2.5" step="0.05" value="1"></label>
@@ -342,7 +346,7 @@ function openProfile(tab = profileTab) {
                 try { photoDraft = await cropProfilePhoto(originalPhotoDraft, Number(zoomControl.value), Number(xControl.value), Number(yControl.value)); }
                 catch { notify("Não foi possível ajustar essa foto."); return; }
             }
-            profile = { ...profile, name: form.name.value.trim(), username: form.username.value.trim(), bio: form.bio.value.trim(), photo: photoDraft };
+            profile = { ...profile, name: form.elements.namedItem("name").value.trim(), username: form.elements.namedItem("username").value.trim(), bio: form.elements.namedItem("bio").value.trim(), photo: photoDraft };
             if (saveStore(STORAGE.profile, profile)) {
                 posts.forEach(post => { if (!post.authorUsername || post.authorUsername === oldUsername) post.authorUsername = profile.username; });
                 saveStore(STORAGE.posts, posts); renderFeed(); openProfile("about"); notify("Perfil salvo neste navegador.");
@@ -373,7 +377,8 @@ function openEditPost(id) {
         <label>Texto da publicação<textarea name="text" rows="6" maxlength="1200" required>${escapeHTML(post.text)}</textarea></label>
         <label>Categoria<select name="category">${CATEGORIES.map(category => `<option value="${category}" ${post.category === category ? "selected" : ""}>${category}</option>`).join("")}</select></label>
         ${post.image ? `<img class="post-preview" src="${post.image}" alt="Imagem atual">` : ""}
-        <label>Trocar imagem (opcional)<input name="image" type="file" accept="image/*"></label>
+        <div class="image-upload-section"><label>Trocar imagem <span class="optional-mark">opcional</span></label>
+        <label class="photo-upload-button" for="edit-post-image"><span class="photo-upload-icon">＋</span><span><strong>Adicionar foto</strong><small>JPG, PNG ou WEBP. Máximo de 1,2 MB.</small></span><input id="edit-post-image" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
         <label class="check-row">Remover imagem atual<input name="removeImage" type="checkbox"></label>
         <div class="form-actions"><button class="primary-btn" type="submit">Salvar alterações</button><button class="secondary-btn" type="button" id="cancel-edit">Cancelar</button></div></form>`, true);
     const form = document.getElementById("edit-post-form");
@@ -434,6 +439,7 @@ async function loadRemotePosts(showErrors = true) {
         return false;
     }
 
+    const postIds = (rows || []).map(row => row.id);
     const userIds = [...new Set((rows || []).map(row => row.user_id).filter(Boolean))];
     let profileMap = {};
     if (userIds.length) {
@@ -441,14 +447,47 @@ async function loadRemotePosts(showErrors = true) {
             .from("profiles")
             .select("id,display_name,username,avatar_url")
             .in("id", userIds);
-        if (!profileError) {
-            profileMap = Object.fromEntries((profileRows || []).map(item => [item.id, item]));
-        } else {
-            console.warn("Não foi possível carregar os perfis dos autores:", profileError);
-        }
+        if (!profileError) profileMap = Object.fromEntries((profileRows || []).map(item => [item.id, item]));
+        else console.warn("Não foi possível carregar os perfis dos autores:", profileError);
     }
 
-    posts = (rows || []).map(row => mapRemotePost(row, profileMap[row.user_id] || {}));
+    let likesRows = [], commentsRows = [], repostRows = [];
+    if (postIds.length) {
+        const [likesResult, commentsResult, repostResult] = await Promise.all([
+            client.from("post_likes").select("post_id,user_id").in("post_id", postIds),
+            client.from("post_comments").select("id,post_id,user_id,content,created_at").in("post_id", postIds).order("created_at", { ascending: true }),
+            client.from("post_reposts").select("post_id,user_id").in("post_id", postIds)
+        ]);
+        if (likesResult.error) console.warn("Contagem de curtidas indisponível:", likesResult.error);
+        else likesRows = likesResult.data || [];
+        if (commentsResult.error) console.warn("Contagem de comentários indisponível:", commentsResult.error);
+        else commentsRows = commentsResult.data || [];
+        if (repostResult.error) console.warn("Contagem de republicações indisponível:", repostResult.error);
+        else repostRows = repostResult.data || [];
+    }
+    const commentUserIds = [...new Set(commentsRows.map(item => item.user_id).filter(Boolean))];
+    if (commentUserIds.length) {
+        const { data: commentProfiles, error: commentProfilesError } = await client
+            .from("profiles").select("id,display_name,username,avatar_url").in("id", commentUserIds);
+        if (!commentProfilesError) commentProfiles.forEach(item => { profileMap[item.id] = item; });
+    }
+    const likesByPost = {}, commentsByPost = {}, repostsByPost = {};
+    likesRows.forEach(item => { likesByPost[item.post_id] = (likesByPost[item.post_id] || 0) + 1; });
+    repostRows.forEach(item => { repostsByPost[item.post_id] = (repostsByPost[item.post_id] || 0) + 1; });
+    commentsRows.forEach(item => {
+        const author = profileMap[item.user_id] || {};
+        (commentsByPost[item.post_id] ||= []).push({
+            id: item.id, text: item.content, createdAt: new Date(item.created_at).getTime(),
+            author: author.display_name || "Morador", authorUsername: author.username || "", likes: 0, likedBy: []
+        });
+    });
+    posts = (rows || []).map(row => ({
+        ...mapRemotePost(row, profileMap[row.user_id] || {}),
+        likes: likesByPost[row.id] || 0,
+        likedByCurrentUser: Boolean(currentUser && likesRows.some(item => item.post_id === row.id && item.user_id === currentUser.id)),
+        reposts: repostsByPost[row.id] || 0,
+        comments: commentsByPost[row.id] || []
+    }));
     remotePostsReady = true;
     renderFeed();
     return true;
@@ -458,9 +497,10 @@ function watchRemotePosts() {
     const client = window.olhoSupabase;
     if (!client || postsChannel) return;
     postsChannel = client.channel("olho-posts-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
-            loadRemotePosts(false);
-        })
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_likes" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_reposts" }, () => loadRemotePosts(false))
         .subscribe();
 }
 
@@ -676,7 +716,7 @@ function openPublish() {
                 <div class="publish-image-preview" id="publish-image-preview" hidden><img id="publish-image-thumb" alt="Prévia da foto selecionada"><span id="publish-image-name"></span></div>
             </div>
             <div class="form-actions"><button class="primary-btn" type="submit">Publicar</button></div>
-        </form>`);
+        </form>`, false, true);
 
     const form = document.getElementById("publish-form");
     const imageInput = form.elements.image;
@@ -730,7 +770,10 @@ function openPublish() {
             currentUser = user;
 
             const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-            const imagePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+            const uniqueId = (window.crypto && typeof window.crypto.randomUUID === "function")
+                ? window.crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            const imagePath = `${user.id}/${uniqueId}.${extension}`;
             const { error: uploadError } = await client.storage.from("post-images").upload(imagePath, file, {
                 cacheControl: "3600", upsert: false, contentType: file.type
             });
@@ -748,7 +791,11 @@ function openPublish() {
                 category,
                 image_url: imageUrl
             });
-            if (insertError) throw insertError;
+            if (insertError) {
+                // Evita deixar um arquivo órfão no Storage quando a linha não é gravada.
+                await client.storage.from("post-images").remove([imagePath]);
+                throw new Error(`A foto foi enviada, mas o banco recusou a publicação: ${insertError.message}`);
+            }
 
             filters.categories = [...new Set([...filters.categories, category])];
             saveStore(STORAGE.filters, filters);
@@ -851,9 +898,19 @@ feed.addEventListener("click", async event => {
     if (likeButton) {
         const id = likeButton.dataset.like, post = posts.find(item => item.id === id);
         if (!post) return;
-        const liked = reactions.liked.includes(id);
-        reactions.liked = liked ? reactions.liked.filter(item => item !== id) : [...reactions.liked, id];
-        post.likes = Math.max(0, (post.likes || 0) + (liked ? -1 : 1));
+        const liked = reactions.liked.includes(id) || Boolean(post.likedByCurrentUser);
+        if (window.olhoSupabase && currentUser) {
+            const request = liked
+                ? window.olhoSupabase.from("post_likes").delete().eq("post_id", id).eq("user_id", currentUser.id)
+                : window.olhoSupabase.from("post_likes").insert({ post_id: id, user_id: currentUser.id });
+            const { error } = await request;
+            if (error) { notify("Não foi possível atualizar a curtida: " + error.message); return; }
+            reactions.liked = liked ? reactions.liked.filter(item => item !== id) : [...reactions.liked, id];
+            await loadRemotePosts(false);
+        } else {
+            reactions.liked = liked ? reactions.liked.filter(item => item !== id) : [...reactions.liked, id];
+            post.likes = Math.max(0, (post.likes || 0) + (liked ? -1 : 1));
+        }
         saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts); renderFeed(); return;
     }
     const repostButton = event.target.closest("[data-repost]");
@@ -861,8 +918,17 @@ feed.addEventListener("click", async event => {
         const id = repostButton.dataset.repost, post = posts.find(item => item.id === id);
         if (!post) return;
         if (reactions.reposted.includes(id)) { notify("Você já republicou esta publicação."); return; }
-        reactions.reposted.push(id); post.reposts = (post.reposts || 0) + 1;
-        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts); renderFeed(); notify("Publicação republicada no seu feed."); return;
+        if (window.olhoSupabase && currentUser) {
+            const { error } = await window.olhoSupabase.from("post_reposts").insert({ post_id: id, user_id: currentUser.id });
+            if (error) { notify("Não foi possível republicar: " + error.message); return; }
+            reactions.reposted.push(id);
+            saveStore(STORAGE.reactions, reactions);
+            await loadRemotePosts(false);
+        } else {
+            reactions.reposted.push(id); post.reposts = (post.reposts || 0) + 1;
+            saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts);
+        }
+        renderFeed(); notify("Publicação republicada no seu feed."); return;
     }
     const favoriteButton = event.target.closest("[data-favorite]");
     if (favoriteButton) {
@@ -933,7 +999,7 @@ feed.addEventListener("click", async event => {
     }
 });
 
-feed.addEventListener("submit", event => {
+feed.addEventListener("submit", async event => {
     const form = event.target.closest("[data-comment-form]");
     if (!form) return;
     event.preventDefault();
@@ -941,15 +1007,23 @@ feed.addEventListener("submit", event => {
     if (!text) return;
     const post = posts.find(item => item.id === form.dataset.commentForm);
     if (!post) return;
+    if (window.olhoSupabase && currentUser) {
+        const { error } = await window.olhoSupabase.from("post_comments").insert({
+            post_id: post.id, user_id: currentUser.id, content: text
+        });
+        if (error) { notify("Não foi possível enviar o comentário: " + error.message); return; }
+        openCommentPosts.add(post.id);
+        await loadRemotePosts(false);
+        renderFeed();
+        notify("Comentário adicionado.");
+        return;
+    }
     post.comments = [...(post.comments || []), {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         author: profile.name, authorUsername: profile.username, text, createdAt: Date.now(), likes: 0, likedBy: []
     }];
     openCommentPosts.add(post.id);
-    if (saveStore(STORAGE.posts, posts)) {
-        renderFeed();
-        notify("Comentário adicionado.");
-    }
+    if (saveStore(STORAGE.posts, posts)) { renderFeed(); notify("Comentário adicionado."); }
 });
 
 modalContent.addEventListener("click", event => {

@@ -1,5 +1,5 @@
 /* Configuração pública do Supabase para o Olho no Bairro.
-   Use somente a chave publishable no navegador. Nunca use service_role/secret key. */
+   Nunca coloque uma Secret key ou service_role key neste arquivo. */
 (() => {
   const SUPABASE_URL = "https://cpimbyalewjvlfkklfdn.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_566XpERsXViUkEmuIlMCbw_8wkwFajL";
