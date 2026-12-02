@@ -5,7 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2B2B2B">
     <title>Olho no Bairro | São Mateus</title>
-    <link rel="stylesheet" href="style.css?v=publish-modal-center-20261202">
+    <link rel="stylesheet" href="style.css?v=social-sync-20261202">
+    <style>
+      .profile-link{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit}
+      .profile-link:hover strong,.profile-link:hover span{text-decoration:underline;text-decoration-color:#9b4dca;text-underline-offset:3px}
+      .post-author .profile-link{min-width:0}.post-author .profile-link>span:last-child{display:flex;flex-direction:column;min-width:0}
+      .comment-author-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+      .comment-avatar,.public-profile-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;background:#242424;display:grid;place-items:center;color:#fff;font-weight:700}
+      .comment-author-button{border:0;background:none;color:inherit;padding:0;font:inherit;font-weight:700;cursor:pointer}
+      .public-profile-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}.public-profile-avatar{width:76px;height:76px;flex-basis:76px;font-size:25px}
+      .public-profile-head h3{margin:0 0 4px}.public-profile-head p{margin:0;color:var(--muted,#aaa)}
+      .public-profile-bio{margin:10px 0 18px;white-space:pre-wrap}.public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+      .public-profile-stats{display:flex;gap:22px;margin:12px 0 20px}.public-profile-stats span{display:flex;flex-direction:column;color:var(--muted,#aaa);font-size:12px}.public-profile-stats strong{font-size:18px;color:inherit}
+      .public-profile-post{padding:14px 0;border-top:1px solid #333}.public-profile-post p{white-space:pre-wrap}.public-profile-post img{max-width:100%;border-radius:12px}
+    </style>
 </head>
 <body>
     <!-- Cabeçalho: somente a marca do projeto -->
@@ -185,7 +198,7 @@ function applySettings() {
 
 function openModal(title, content, sidePanel = false) {
     modal.classList.toggle("side-panel-mode", sidePanel);
-    modal.classList.toggle("publish-modal-mode", title === "Criar publicação");
+    modal.classList.toggle("center-modal-mode", title === "Criar publicação");
     modal.classList.toggle("auth-modal-mode", title === "Criar sua conta" || title === "Entrar na sua conta");
     modal.classList.toggle("full-screen-mode", title === "Sobre nós");
     modalTitle.textContent = title;
@@ -238,12 +251,12 @@ function renderFeed() {
         const postAuthorName = post.author || profile.name;
         const postAuthorUsername = post.authorUsername || profile.username;
         const isOwnPost = (currentUser && post.userId === currentUser.id) || (!post.userId && postAuthorUsername === profile.username);
-        const isFollowingAuthor = reactions.following.includes(postAuthorUsername);
+        const isFollowingAuthor = post.userId ? followsCache.has(post.userId) : reactions.following.includes(postAuthorUsername);
         const avatarUrl = post.authorAvatar || (isOwnPost ? profile.photo : "");
         const postAvatar = avatarUrl ? `<img class="post-author-avatar" src="${escapeHTML(avatarUrl)}" alt="Foto de ${escapeHTML(postAuthorName)}">` : `<span class="post-author-avatar avatar-fallback" aria-hidden="true">◎</span>`;
-        const followControl = isOwnPost ? "" : `<button class="text-btn follow-toggle ${isFollowingAuthor ? "is-following" : ""}" type="button" data-follow="${escapeHTML(postAuthorUsername)}">${isFollowingAuthor ? "Seguindo" : "Seguir"}</button>`;
+        const followControl = isOwnPost ? "" : `<button class="text-btn follow-toggle ${isFollowingAuthor ? "is-following" : ""}" type="button" data-follow="${escapeHTML(post.userId || postAuthorUsername)}">${isFollowingAuthor ? "Seguindo" : "Seguir"}</button>`;
         return `<article class="post-card" data-post-id="${post.id}">
-            <div class="post-meta"><div class="post-author">${postAvatar}<div><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></div></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
+            <div class="post-meta"><div class="post-author"><button class="profile-link" type="button" data-open-profile="${escapeHTML(post.userId || "")}">${postAvatar}<span><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></span></button></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
             <p class="post-text">${escapeHTML(post.text)}</p>${image}${location}
             <div class="post-stats"><span>${post.likes || 0} curtida(s)</span><span>${post.reposts || 0} republicação(ões)</span><span>${(post.comments || []).length} comentário(s)</span></div>
             <div class="post-footer post-actions"><time>${date}</time>
@@ -255,14 +268,27 @@ function renderFeed() {
             </div>
             <section class="comments-area" data-comments-area="${post.id}" aria-label="Comentários da publicação" ${openCommentPosts.has(post.id) ? "" : "hidden"}>
                 <div class="comments-heading"><strong>Comentários</strong><button class="text-btn" type="button" data-close-comments="${post.id}" aria-label="Fechar comentários">Fechar ×</button></div>
-                <div class="comments-list">${(post.comments || []).map(comment => `<div class="comment-item"><strong>${escapeHTML(comment.author || profile.name)}</strong><p>${formatCommentText(comment.text)}</p><div class="comment-meta"><time>${new Date(comment.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</time><button class="comment-like ${((comment.likedBy || []).includes(profile.username)) ? "is-liked" : ""}" type="button" data-comment-like="${post.id}" data-comment-id="${comment.id}">${((comment.likedBy || []).includes(profile.username)) ? "♥ Curtido" : "♡ Curtir"} · ${comment.likes || 0}</button></div></div>`).join("") || `<p class="no-comments">Ainda não há comentários.</p>`}</div>
+                <div class="comments-list">${(post.comments || []).map(comment => `<div class="comment-item"><div class="comment-author-row"><button class="profile-link" type="button" data-open-profile="${escapeHTML(comment.userId || "")}">${comment.authorAvatar ? `<img class="comment-avatar" src="${escapeHTML(comment.authorAvatar)}" alt="">` : `<span class="comment-avatar">${escapeHTML((comment.author || "M").slice(0,1).toUpperCase())}</span>`}<span class="comment-author-button">${escapeHTML(comment.author || "Morador")}</span></button></div><p>${formatCommentText(comment.text)}</p><div class="comment-meta"><time>${new Date(comment.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</time><button class="comment-like ${((comment.likedBy || []).includes(currentUser?.id)) ? "is-liked" : ""}" type="button" data-comment-like="${post.id}" data-comment-id="${comment.id}">${((comment.likedBy || []).includes(currentUser?.id)) ? "♥ Curtido" : "♡ Curtir"} · ${comment.likes || 0}</button></div></div>`).join("") || `<p class="no-comments">Ainda não há comentários.</p>`}</div>
                 <form class="comment-form" data-comment-form="${post.id}"><input name="comment" list="comment-mention-list" maxlength="400" required placeholder="Comente... use @ para marcar pessoas" aria-label="Escreva um comentário"><datalist id="comment-mention-list"><option value="@${escapeHTML(profile.username)}"></option></datalist><button type="submit" aria-label="Enviar comentário">Enviar</button></form>
             </section></article>`;
     }).join("");
 }
 
-function openProfile(tab = profileTab) {
+async function openProfile(tab = profileTab) {
     profileTab = tab;
+    let remoteFollowerCount = profile.followers.length;
+    let remoteFollowingCount = reactions.following.length;
+    if (currentUser && window.olhoSupabase) {
+        const client = window.olhoSupabase;
+        const { data } = await client.from("profiles").select("id,display_name,username,bio,avatar_url").eq("id", currentUser.id).maybeSingle();
+        if (data) { profile = { ...profile, name: data.display_name || profile.name, username: data.username || profile.username, bio: data.bio || "", photo: data.avatar_url || "" }; profileCache[currentUser.id] = data; saveStore(STORAGE.profile, profile); }
+        const [{ count: followersCount }, { count: followingCount }] = await Promise.all([
+            client.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", currentUser.id),
+            client.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", currentUser.id)
+        ]);
+        remoteFollowerCount = followersCount || 0;
+        remoteFollowingCount = followingCount || 0;
+    }
     const photo = profile.photo ? `<img src="${profile.photo}" alt="Foto de perfil">` : `<div class="avatar-fallback">◎</div>`;
     const myPosts = posts.filter(post => !post.authorUsername || post.authorUsername === profile.username);
     const profileDetails = `<form class="panel-form" id="profile-form">
@@ -292,7 +318,7 @@ function openProfile(tab = profileTab) {
         ["posts", "Publicações"], ["reposts", "Republicações"], ["comments", "Comentários"], ["about", "Editar perfil"]
     ];
     const panels = { posts: postsPanel, reposts: repostsPanel, comments: commentsPanel, about: profileDetails };
-    openModal("Meu perfil", `<div class="profile-overview"><div class="profile-overview-avatar">${photo}</div><div class="profile-overview-main"><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username || settings.region)}</span><p>${escapeHTML(profile.bio || "Morador da comunidade")}</p></div></div><div class="profile-stats"><div><strong>${myPosts.length}</strong><span>Publicações</span></div><div><strong>${profile.followers.length}</strong><span>Seguidores</span></div><div><strong>${reactions.following.length}</strong><span>Seguindo</span></div></div><div class="profile-tabs profile-tabs-four" role="tablist">${tabs.map(([key,label]) => `<button type="button" class="${tab === key ? "active" : ""}" data-profile-tab="${key}">${label}</button>`).join("")}</div><div class="profile-tab-content">${panels[tab] || postsPanel}</div>`, true);
+    openModal("Meu perfil", `<div class="profile-overview"><div class="profile-overview-avatar">${photo}</div><div class="profile-overview-main"><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username || settings.region)}</span><p>${escapeHTML(profile.bio || "Morador da comunidade")}</p></div></div><div class="profile-stats"><div><strong>${myPosts.length}</strong><span>Publicações</span></div><div><strong>${remoteFollowerCount}</strong><span>Seguidores</span></div><div><strong>${remoteFollowingCount}</strong><span>Seguindo</span></div></div><div class="profile-tabs profile-tabs-four" role="tablist">${tabs.map(([key,label]) => `<button type="button" class="${tab === key ? "active" : ""}" data-profile-tab="${key}">${label}</button>`).join("")}</div><div class="profile-tab-content">${panels[tab] || postsPanel}</div>`, true);
 
     const form = document.getElementById("profile-form");
     if (form) {
@@ -340,18 +366,96 @@ function openProfile(tab = profileTab) {
         });
         form.addEventListener("submit", async event => {
             event.preventDefault();
-            const oldUsername = profile.username;
-            if (originalPhotoDraft) {
-                try { photoDraft = await cropProfilePhoto(originalPhotoDraft, Number(zoomControl.value), Number(xControl.value), Number(yControl.value)); }
-                catch { notify("Não foi possível ajustar essa foto."); return; }
-            }
-            profile = { ...profile, name: form.name.value.trim(), username: form.username.value.trim(), bio: form.bio.value.trim(), photo: photoDraft };
-            if (saveStore(STORAGE.profile, profile)) {
-                posts.forEach(post => { if (!post.authorUsername || post.authorUsername === oldUsername) post.authorUsername = profile.username; });
-                saveStore(STORAGE.posts, posts); renderFeed(); openProfile("about"); notify("Perfil salvo neste navegador.");
+            const client = window.olhoSupabase;
+            if (!client) { notify("Conexão com Supabase indisponível."); return; }
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true; submitButton.textContent = "Salvando...";
+            try {
+                const { data: authData, error: authError } = await client.auth.getUser();
+                if (authError) throw authError;
+                const user = authData.user;
+                if (!user) throw new Error("Entre na sua conta antes de salvar o perfil.");
+                currentUser = user;
+                if (originalPhotoDraft) {
+                    photoDraft = await cropProfilePhoto(originalPhotoDraft, Number(zoomControl.value), Number(xControl.value), Number(yControl.value));
+                    const imageBlob = await (await fetch(photoDraft)).blob();
+                    const imagePath = `${user.id}/avatar.jpg`;
+                    const { error: uploadError } = await client.storage.from("avatars").upload(imagePath, imageBlob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+                    if (uploadError) throw uploadError;
+                    const { data: urlData } = client.storage.from("avatars").getPublicUrl(imagePath);
+                    photoDraft = `${urlData.publicUrl}?v=${Date.now()}`;
+                }
+                const updated = { id: user.id, display_name: form.name.value.trim(), username: form.username.value.trim(), bio: form.bio.value.trim(), avatar_url: photoDraft || null, updated_at: new Date().toISOString() };
+                const { error: profileError } = await client.from("profiles").upsert(updated, { onConflict: "id" });
+                if (profileError) throw profileError;
+                profile = { ...profile, name: updated.display_name, username: updated.username, bio: updated.bio, photo: photoDraft };
+                profileCache[user.id] = updated;
+                saveStore(STORAGE.profile, profile);
+                await loadRemotePosts(false);
+                renderFeed(); openProfile("about"); notify("Perfil sincronizado com todas as contas!");
+            } catch (error) {
+                console.error("Erro ao salvar perfil:", error);
+                notify("Não foi possível salvar o perfil: " + (error.message || "erro desconhecido"));
+            } finally {
+                if (submitButton.isConnected) { submitButton.disabled = false; submitButton.textContent = "Salvar perfil"; }
             }
         });
     }
+}
+
+async function openPublicProfile(userId) {
+    const client = window.olhoSupabase;
+    if (!client || !userId) return;
+    openModal("Perfil do morador", `<div class="chat-status">Carregando perfil...</div>`, true);
+    const { data: person, error } = await client.from("profiles").select("id,display_name,username,bio,avatar_url").eq("id", userId).maybeSingle();
+    if (error || !person) { modalContent.innerHTML = emptyState("Perfil indisponível", "Não foi possível carregar este perfil."); return; }
+    profileCache[userId] = person;
+    const [{ count: followers }, { count: following }, { data: userPosts }] = await Promise.all([
+        client.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", userId),
+        client.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", userId),
+        client.from("posts").select("id,content,bairro,rua,category,image_url,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30)
+    ]);
+    const mine = currentUser?.id === userId;
+    let isFollowing = followsCache.has(userId);
+    if (currentUser && !mine) {
+        const { data: followRow } = await client.from("user_follows")
+            .select("follower_id").eq("follower_id", currentUser.id)
+            .eq("following_id", userId).maybeSingle();
+        isFollowing = Boolean(followRow);
+        if (isFollowing) followsCache.add(userId); else followsCache.delete(userId);
+    }
+    const avatar = person.avatar_url ? `<img class="public-profile-avatar" src="${escapeHTML(person.avatar_url)}" alt="Foto de perfil">` : `<span class="public-profile-avatar">${escapeHTML((person.display_name || "M").slice(0,1).toUpperCase())}</span>`;
+    const items = (userPosts || []).map(post => `<article class="public-profile-post"><small>${escapeHTML(post.category || "Outros")} · ${escapeHTML(post.bairro || "Zona Leste")}</small><p>${escapeHTML(post.content || "")}</p>${post.image_url ? `<img src="${escapeHTML(post.image_url)}" alt="Imagem da publicação">` : ""}<small>${new Date(post.created_at).toLocaleDateString("pt-BR")}</small></article>`).join("") || emptyState("Nenhuma publicação", "Este morador ainda não publicou nada.");
+    modalContent.innerHTML = `<div class="public-profile-head">${avatar}<div><h3>${escapeHTML(person.display_name || "Morador")}</h3><p>${escapeHTML(person.username || "Morador da Zona Leste")}</p></div></div><p class="public-profile-bio">${escapeHTML(person.bio || "Morador da comunidade")}</p><div class="public-profile-stats"><span><strong>${(userPosts || []).length}</strong>Publicações</span><span><strong>${followers || 0}</strong>Seguidores</span><span><strong>${following || 0}</strong>Seguindo</span></div><div class="public-profile-actions">${mine ? "" : `<button class="primary-btn" type="button" data-public-follow="${userId}">${isFollowing ? "Deixar de seguir" : "Seguir"}</button><button class="secondary-btn" type="button" data-public-message="${userId}">Enviar mensagem</button>`}</div><h3>Publicações</h3>${items}`;
+}
+
+async function toggleRemoteFollow(userId) {
+    const client = window.olhoSupabase;
+    if (!client) return;
+    const { data: authData } = await client.auth.getUser();
+    currentUser = authData?.user || null;
+    if (!currentUser) { openAuth("login"); return; }
+    if (userId === currentUser.id) return;
+    if (followsCache.has(userId)) {
+        const { error } = await client.from("user_follows").delete().eq("follower_id", currentUser.id).eq("following_id", userId);
+        if (error) { notify("Não foi possível deixar de seguir: " + error.message); return; }
+        followsCache.delete(userId);
+    } else {
+        const { error } = await client.from("user_follows").insert({ follower_id: currentUser.id, following_id: userId });
+        if (error && error.code !== "23505") { notify("Não foi possível seguir: " + error.message); return; }
+        followsCache.add(userId);
+    }
+    await loadRemotePosts(false);
+    await openPublicProfile(userId);
+}
+
+async function openPrivateMessage(userId) {
+    const client = window.olhoSupabase;
+    const { data } = await client.auth.getUser();
+    currentUser = data?.user || null;
+    if (!currentUser) { openAuth("login"); return; }
+    openModal("Chat", `<div id="chat-status" class="chat-status">Abrindo conversa privada...</div><div id="chat-conversation-list"></div>`, true);
+    await startChatWith(userId);
 }
 
 function openEditComment(postId, commentId) {
@@ -394,22 +498,17 @@ function openEditPost(id) {
 let currentUser = null;
 let postsChannel = null;
 let remotePostsReady = false;
+let profileCache = {};
+let followsCache = new Set();
 
 function mapRemotePost(row, authorProfile = {}) {
     return {
-        id: row.id,
-        userId: row.user_id,
-        text: row.content || "",
-        neighborhood: row.bairro || "",
-        street: row.rua || "",
-        reference: row.ponto_referencia || "",
-        category: row.category || "Outros",
-        image: row.image_url || "",
+        id: row.id, userId: row.user_id, text: row.content || "",
+        neighborhood: row.bairro || "", street: row.rua || "", reference: row.ponto_referencia || "",
+        category: row.category || "Outros", image: row.image_url || "",
         createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
         updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
-        likes: 0,
-        reposts: 0,
-        comments: [],
+        likes: 0, reposts: 0, comments: [],
         author: authorProfile.display_name || "Morador",
         authorUsername: authorProfile.username || "",
         authorAvatar: authorProfile.avatar_url || ""
@@ -425,44 +524,99 @@ async function loadRemotePosts(showErrors = true) {
         return false;
     }
     currentUser = authData.user || null;
+    if (currentUser) await ensureOwnRemoteProfile();
 
-    const { data: rows, error } = await client
-        .from("posts")
+    const { data: rows, error } = await client.from("posts")
         .select("id,user_id,content,bairro,rua,ponto_referencia,created_at,updated_at,category,image_url")
         .order("created_at", { ascending: false });
-
     if (error) {
         if (showErrors) notify("Não foi possível carregar as publicações. Verifique as permissões da tabela posts no Supabase.");
-        console.error("Erro ao carregar posts:", error);
-        return false;
+        console.error("Erro ao carregar posts:", error); return false;
     }
 
-    const userIds = [...new Set((rows || []).map(row => row.user_id).filter(Boolean))];
+    const postRows = rows || [];
+    const postIds = postRows.map(row => row.id);
+    const userIds = [...new Set(postRows.map(row => row.user_id).filter(Boolean))];
     let profileMap = {};
     if (userIds.length) {
-        const { data: profileRows, error: profileError } = await client
-            .from("profiles")
-            .select("id,display_name,username,avatar_url")
-            .in("id", userIds);
-        if (!profileError) {
-            profileMap = Object.fromEntries((profileRows || []).map(item => [item.id, item]));
-        } else {
-            console.warn("Não foi possível carregar os perfis dos autores:", profileError);
+        const { data: profileRows, error: profileError } = await client.from("profiles")
+            .select("id,display_name,username,bio,avatar_url").in("id", userIds);
+        if (!profileError) profileMap = Object.fromEntries((profileRows || []).map(item => [item.id, item]));
+        else console.warn("Não foi possível carregar perfis:", profileError);
+    }
+    profileCache = { ...profileCache, ...profileMap };
+
+    const mapped = postRows.map(row => mapRemotePost(row, profileMap[row.user_id] || {}));
+    if (postIds.length) {
+        const [likesResult, repostsResult, commentsResult] = await Promise.all([
+            client.from("post_likes").select("post_id,user_id").in("post_id", postIds),
+            client.from("post_reposts").select("post_id,user_id").in("post_id", postIds),
+            client.from("post_comments").select("id,post_id,user_id,content,created_at").in("post_id", postIds).order("created_at", { ascending: true })
+        ]);
+        const commentRows = commentsResult.data || [];
+        const commentUserIds = [...new Set(commentRows.map(row => row.user_id).filter(Boolean))];
+        let commentProfiles = {};
+        if (commentUserIds.length) {
+            const { data } = await client.from("profiles").select("id,display_name,username,avatar_url").in("id", commentUserIds);
+            commentProfiles = Object.fromEntries((data || []).map(person => [person.id, person]));
+            profileCache = { ...profileCache, ...commentProfiles };
+        }
+        const commentIds = commentRows.map(row => row.id);
+        let commentLikes = [];
+        if (commentIds.length) {
+            const { data } = await client.from("comment_likes").select("comment_id,user_id").in("comment_id", commentIds);
+            commentLikes = data || [];
+        }
+        for (const post of mapped) {
+            post.likes = (likesResult.data || []).filter(row => row.post_id === post.id).length;
+            post.reposts = (repostsResult.data || []).filter(row => row.post_id === post.id).length;
+            post.comments = commentRows.filter(row => row.post_id === post.id).map(row => {
+                const person = commentProfiles[row.user_id] || {};
+                const likedBy = commentLikes.filter(like => like.comment_id === row.id).map(like => like.user_id);
+                return { id: row.id, userId: row.user_id, author: person.display_name || "Morador", authorUsername: person.username || "", authorAvatar: person.avatar_url || "", text: row.content, createdAt: new Date(row.created_at).getTime(), likes: likedBy.length, likedBy };
+            });
         }
     }
-
-    posts = (rows || []).map(row => mapRemotePost(row, profileMap[row.user_id] || {}));
+    posts = mapped;
+    if (currentUser) {
+        const { data: followingRows } = await client.from("user_follows").select("following_id").eq("follower_id", currentUser.id);
+        followsCache = new Set((followingRows || []).map(row => row.following_id));
+    } else followsCache = new Set();
     remotePostsReady = true;
     renderFeed();
     return true;
 }
 
+async function ensureOwnRemoteProfile() {
+    const client = window.olhoSupabase;
+    if (!client || !currentUser) return;
+    const { data } = await client.from("profiles").select("id,display_name,username,bio,avatar_url").eq("id", currentUser.id).maybeSingle();
+    if (data) {
+        profileCache[currentUser.id] = data;
+        profile = { ...profile, name: data.display_name || profile.name, username: data.username || profile.username, bio: data.bio || "", photo: data.avatar_url || "" };
+        saveStore(STORAGE.profile, profile);
+        return;
+    }
+    const seed = { id: currentUser.id, display_name: profile.name || "Morador", username: profile.username || "morador", bio: profile.bio || "", avatar_url: profile.photo || null };
+    const { error } = await client.from("profiles").upsert(seed, { onConflict: "id" });
+    if (error) console.warn("Não foi possível criar o perfil inicial:", error);
+}
+
 function watchRemotePosts() {
     const client = window.olhoSupabase;
     if (!client || postsChannel) return;
-    postsChannel = client.channel("olho-posts-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => {
+    postsChannel = client.channel("olho-social-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_likes" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_reposts" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "user_follows" }, () => {
             loadRemotePosts(false);
+            const publicProfileId = modalContent.querySelector("[data-public-follow]")?.dataset.publicFollow;
+            if (publicProfileId) openPublicProfile(publicProfileId);
+            else if (modalTitle.textContent === "Meu perfil" && !modalContent.querySelector("#profile-form")) openProfile(profileTab);
         })
         .subscribe();
 }
@@ -539,6 +693,7 @@ function openAuth(mode = "login") {
                 if (data.session) {
                     await refreshAuthStatus();
                     await initializeRemotePosts();
+                    await ensureOwnRemoteProfile();
                 }
             } else {
                 const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -1006,6 +1161,8 @@ document.addEventListener("keydown", event => {
 });
 
 feed.addEventListener("click", async event => {
+    const profileButton = event.target.closest("[data-open-profile]");
+    if (profileButton) { if (profileButton.dataset.openProfile) openPublicProfile(profileButton.dataset.openProfile); return; }
     const likeButton = event.target.closest("[data-like]");
     if (likeButton) {
         const id = likeButton.dataset.like, post = posts.find(item => item.id === id);
@@ -1055,21 +1212,23 @@ feed.addEventListener("click", async event => {
 
     const followButton = event.target.closest("[data-follow]");
     if (followButton) {
-        const username = followButton.dataset.follow;
-        reactions.following = reactions.following.includes(username) ? reactions.following.filter(item => item !== username) : [...reactions.following, username];
-        saveStore(STORAGE.reactions, reactions); renderFeed();
-        notify(reactions.following.includes(username) ? "Agora você está seguindo este perfil." : "Você deixou de seguir este perfil."); return;
+        const target = followButton.dataset.follow;
+        if (target.includes("-")) { await toggleRemoteFollow(target); renderFeed(); return; }
+        reactions.following = reactions.following.includes(target) ? reactions.following.filter(item => item !== target) : [...reactions.following, target];
+        saveStore(STORAGE.reactions, reactions); renderFeed(); return;
     }
     const commentLike = event.target.closest("[data-comment-like]");
     if (commentLike) {
         const post = posts.find(item => item.id === commentLike.dataset.commentLike);
         const comment = post?.comments?.find(item => item.id === commentLike.dataset.commentId);
-        if (!comment) return;
-        comment.likedBy = comment.likedBy || [];
-        const alreadyLiked = comment.likedBy.includes(profile.username);
-        comment.likedBy = alreadyLiked ? comment.likedBy.filter(item => item !== profile.username) : [...comment.likedBy, profile.username];
-        comment.likes = Math.max(0, (comment.likes || 0) + (alreadyLiked ? -1 : 1));
-        openCommentPosts.add(post.id); saveStore(STORAGE.posts, posts); renderFeed(); return;
+        if (!comment || !currentUser) { notify("Entre na sua conta para curtir comentários."); return; }
+        const alreadyLiked = (comment.likedBy || []).includes(currentUser.id);
+        const client = window.olhoSupabase;
+        const result = alreadyLiked
+            ? await client.from("comment_likes").delete().eq("comment_id", comment.id).eq("user_id", currentUser.id)
+            : await client.from("comment_likes").insert({ comment_id: comment.id, user_id: currentUser.id });
+        if (result.error && result.error.code !== "23505") { notify("Não foi possível curtir: " + result.error.message); return; }
+        openCommentPosts.add(post.id); await loadRemotePosts(false); return;
     }
 
     const toggleComments = event.target.closest("[data-toggle-comments]");
@@ -1092,7 +1251,7 @@ feed.addEventListener("click", async event => {
     }
 });
 
-feed.addEventListener("submit", event => {
+feed.addEventListener("submit", async event => {
     const form = event.target.closest("[data-comment-form]");
     if (!form) return;
     event.preventDefault();
@@ -1100,18 +1259,23 @@ feed.addEventListener("submit", event => {
     if (!text) return;
     const post = posts.find(item => item.id === form.dataset.commentForm);
     if (!post) return;
-    post.comments = [...(post.comments || []), {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        author: profile.name, authorUsername: profile.username, text, createdAt: Date.now(), likes: 0, likedBy: []
-    }];
+    const client = window.olhoSupabase;
+    if (!client) { notify("Conexão com Supabase indisponível."); return; }
+    const { data: authData } = await client.auth.getUser();
+    currentUser = authData?.user || null;
+    if (!currentUser) { openAuth("login"); return; }
+    const { error } = await client.from("post_comments").insert({ post_id: post.id, user_id: currentUser.id, content: text });
+    if (error) { notify("Não foi possível enviar o comentário: " + error.message); return; }
     openCommentPosts.add(post.id);
-    if (saveStore(STORAGE.posts, posts)) {
-        renderFeed();
-        notify("Comentário adicionado.");
-    }
+    await loadRemotePosts(false);
+    notify("Comentário publicado para todos!");
 });
 
 modalContent.addEventListener("click", event => {
+    const publicFollow = event.target.closest("[data-public-follow]");
+    if (publicFollow) { toggleRemoteFollow(publicFollow.dataset.publicFollow); return; }
+    const publicMessage = event.target.closest("[data-public-message]");
+    if (publicMessage) { openPrivateMessage(publicMessage.dataset.publicMessage); return; }
     const chatUser = event.target.closest("[data-chat-user]");
     if (chatUser) { startChatWith(chatUser.dataset.chatUser); return; }
     const chatConversation = event.target.closest("[data-chat-conversation]");

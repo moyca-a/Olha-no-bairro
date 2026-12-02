@@ -1,17 +1,31 @@
-OLHO NO BAIRRO | AJUSTES 01/12/2026
+OLHO NO BAIRRO | PACOTE ATUALIZADO - 02/12/2026
 
 Arquivos:
-- index.html: versão atualizada da página.
-- style.css: visual, seletor de fotos, modal central, organização do feed e escala de fontes.
-- supabase-config.js: configuração pública já usada no projeto.
-- ajuste-publicacao.sql: migração opcional para ampliar o limite de texto do banco para 1200 caracteres.
+- index.html: interface e integração social atualizadas.
+- style.css: visual escuro, perfis públicos, comentários com avatar e chat responsivo.
+- supabase-config.js: configuração pública original do projeto, preservada.
+- ajuste-publicacao.sql: migração opcional para permitir textos de publicação até 1200 caracteres.
 
-NO PC DO CURSO:
-1. Faça uma cópia dos arquivos atuais do repositório.
+O que foi atualizado:
+- Perfil: nome, bairro, biografia e foto sincronizados pela tabela profiles.
+- Fotos de perfil: envio ao bucket avatars do Supabase.
+- Feed: nomes e fotos dos autores obtidos dos perfis remotos.
+- Perfis públicos: clicar no autor ou comentarista abre o perfil.
+- Seguidores: contagens consultadas no banco e atualizadas em tempo real.
+- Seguir/deixar de seguir: usa user_follows no Supabase.
+- Mensagem privada: botão no perfil abre a conversa pelo sistema de chat existente.
+- Comentários: carregam foto/nome do autor e podem abrir o perfil.
+- Chat: preservado; estilos responsivos incluídos.
+- Modal de publicação: corrigido para usar a classe CSS centralizada já existente.
+
+NO GITHUB:
+1. Faça backup dos arquivos atuais.
 2. Substitua index.html, style.css e supabase-config.js na raiz do repositório.
-3. Faça commit/push no GitHub.
-4. No Supabase SQL Editor, execute ajuste-publicacao.sql uma única vez. Ele só ajusta a regra de tamanho do texto e não apaga publicações.
-5. Aguarde o GitHub Pages atualizar e recarregue com Ctrl+F5.
+3. Faça commit das alterações.
+4. O arquivo ajuste-publicacao.sql é opcional. Só execute se ainda não executou essa migração. Não execute novamente se já foi aplicada.
+5. Aguarde o GitHub Pages e recarregue com Ctrl+F5.
 
 IMPORTANTE:
-O envio usa a tabela public.posts e o bucket público post-images já previstos na configuração anterior. Se o Supabase mostrar um erro específico ao publicar, copie a mensagem completa para identificar se é permissão, bucket ou coluna.
+A atualização do código pressupõe que as tabelas/buckets/policies do projeto social já foram criados no Supabase, incluindo profiles, user_follows, post_comments, post_likes, post_reposts, comment_likes, buckets avatars e post-images, além do sistema de mensagens já configurado.
+A chave no supabase-config.js é publishable/public. Nunca substitua por uma secret key ou service_role.
+Se o Supabase apresentar erro, copie a mensagem completa. Não desative RLS nem publique chaves secretas.
