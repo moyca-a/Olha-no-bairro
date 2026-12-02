@@ -2102,3 +2102,57 @@ html, body { background: #0A0A0C; }
 .chat-send-form input { min-width:0; flex:1; }
 .chat-send-form .primary-btn { flex:0 0 auto; }
 @media(max-width:600px) { .chat-thread { height:calc(100dvh - 150px); min-height:360px; } .chat-bubble { max-width:90%; } }
+
+/* ==================================================
+   PUBLICAÇÃO CENTRALIZADA
+   A janela de publicação abre no centro; os demais painéis
+   continuam usando o comportamento lateral já existente.
+   ================================================== */
+.modal-backdrop.publish-modal-mode {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #0009;
+    pointer-events: auto;
+}
+
+.modal-backdrop.publish-modal-mode .modal-card {
+    width: min(620px, calc(100vw - 48px));
+    height: auto;
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    border-radius: 20px;
+    transform: translateY(14px);
+}
+
+.modal-backdrop.open.publish-modal-mode .modal-card {
+    transform: translateY(0);
+}
+
+.modal-backdrop.publish-modal-mode .modal-content {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+    .modal-backdrop.publish-modal-mode {
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .modal-backdrop.publish-modal-mode .modal-card {
+        width: 100%;
+        max-width: 520px;
+        height: auto;
+        max-height: calc(100dvh - 24px);
+        margin: auto;
+        border-radius: 18px;
+        border: 1px solid #302D33;
+        transform: translateY(12px);
+    }
+
+    .modal-backdrop.open.publish-modal-mode .modal-card {
+        transform: translateY(0);
+    }
+}

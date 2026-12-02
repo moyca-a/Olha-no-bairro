@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2B2B2B">
     <title>Olho no Bairro | São Mateus</title>
-    <link rel="stylesheet" href="style.css?v=chat-v2">
+    <link rel="stylesheet" href="style.css?v=publish-modal-center-20261202">
 </head>
 <body>
     <!-- Cabeçalho: somente a marca do projeto -->
@@ -185,6 +185,7 @@ function applySettings() {
 
 function openModal(title, content, sidePanel = false) {
     modal.classList.toggle("side-panel-mode", sidePanel);
+    modal.classList.toggle("publish-modal-mode", title === "Criar publicação");
     modal.classList.toggle("auth-modal-mode", title === "Criar sua conta" || title === "Entrar na sua conta");
     modal.classList.toggle("full-screen-mode", title === "Sobre nós");
     modalTitle.textContent = title;
