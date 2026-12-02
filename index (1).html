@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2B2B2B">
+    <title>Olho no Bairro | São Mateus</title>
+    <link rel="stylesheet" href="style.css?v=publish-modal-center-20261202">
+    <style>
+      .profile-link{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit}
+      .profile-link:hover strong,.profile-link:hover span{text-decoration:underline;text-decoration-color:#9b4dca;text-underline-offset:3px}
+      .post-author .profile-link{min-width:0}.post-author .profile-link>span:last-child{display:flex;flex-direction:column;min-width:0}
+      .comment-author-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+      .comment-avatar,.public-profile-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;object-fit:cover;background:#242424;display:grid;place-items:center;color:#fff;font-weight:700}
+      .comment-author-button{border:0;background:none;color:inherit;padding:0;font:inherit;font-weight:700;cursor:pointer}
+      .public-profile-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}.public-profile-avatar{width:76px;height:76px;flex-basis:76px;font-size:25px}
+      .public-profile-head h3{margin:0 0 4px}.public-profile-head p{margin:0;color:var(--muted,#aaa)}
+      .public-profile-bio{margin:10px 0 18px;white-space:pre-wrap}.public-profile-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+      .public-profile-stats{display:flex;gap:22px;margin:12px 0 20px}.public-profile-stats span{display:flex;flex-direction:column;color:var(--muted,#aaa);font-size:12px}.public-profile-stats strong{font-size:18px;color:inherit}
+      .public-profile-post{padding:14px 0;border-top:1px solid #333}.public-profile-post p{white-space:pre-wrap}.public-profile-post img{max-width:100%;border-radius:12px}
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho: somente a marca do projeto -->
+    <header class="topbar">
+        <a class="logo" href="#inicio" aria-label="Olho no Bairro, início">
+            <span class="logo-mark"></span>
+        </a>
+        <div class="topbar-links" aria-label="Acesso e informações">
+            <button class="about-us-link" id="about-us-button" type="button">Sobre nós</button>
+            <button class="about-us-link auth-nav-link" id="signup-nav-button" type="button">Cadastrar</button>
+            <button class="about-us-link auth-nav-link auth-nav-primary" id="login-nav-button" type="button">Entrar</button>
+        </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main id="inicio">
+        <label class="search-wrap">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="search" type="search" placeholder="pesquisar" aria-label="Pesquisar no bairro">
+        </label>
+        <section class="feed-space" id="feed" aria-label="Área de publicações"></section>
+    </main>
+
+    <!-- Navegação inferior -->
+    <nav class="bottom-island" aria-label="Ferramentas principais">
+        <div class="island-inner">
+            <div class="island-group island-group-left">
+                <button class="island-btn profile" data-action="profile" aria-label="Perfil">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="10"/><path d="M6 43c1-10 8-16 18-16s17 6 18 16z"/></svg>
+                    <span class="tooltip">Perfil</span>
+                </button>
+                <button class="island-btn" data-action="settings" aria-label="Configurações">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 4h10l1.5 5.2a16 16 0 0 1 3.4 2l5-1.2 5 8.7-3.6 3.9a16 16 0 0 1 0 4.1l3.6 3.9-5 8.7-5-1.2a16 16 0 0 1-3.4 2L29 45H19l-1.5-5.2a16 16 0 0 1-3.4-2l-5 1.2-5-8.7 3.6-3.9a16 16 0 0 1 0-4.1l-3.6-3.9 5-8.7 5 1.2a16 16 0 0 1 3.4-2z"/><circle cx="24" cy="24" r="7"/></svg>
+                    <span class="tooltip">Configurações</span>
+                </button>
+                <button class="island-btn" data-action="filters" aria-label="Filtros">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 8h38L29 24v14l-10 6V24z"/></svg>
+                    <span class="tooltip">Filtros</span>
+                </button>
+            </div>
+
+            <div class="island-center">
+                <button class="island-btn add" data-action="publish" aria-label="Criar publicação">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v38M5 24h38"/></svg>
+                    <span class="tooltip">Publicar</span>
+                </button>
+            </div>
+
+            <div class="island-group island-group-right">
+                <button class="island-btn home-btn" data-action="home" aria-label="Início">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22 24 6l19 16M11 20v22h26V20M19 42V28h10v14"/></svg>
+                    <span class="tooltip">Início</span>
+                </button>
+                <button class="island-btn" data-action="favorites" aria-label="Favoritos">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41S5 29 5 16.5C5 9.5 13.5 5 20 10l4 4 4-4c6.5-5 15-.5 15 6.5C43 29 24 41 24 41z"/></svg>
+                    <span class="tooltip">Favoritos</span>
+                </button>
+                <button class="island-btn" data-action="chat" aria-label="Chat">
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 9h34v25H21L10 42v-8H7z"/><path d="M15 18h18M15 25h12"/></svg>
+                    <span class="tooltip">Chat</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Janela reutilizada pelos recursos da interface -->
+    <div class="modal-backdrop" id="modal" aria-hidden="true">
+        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <div><p class="eyebrow">OLHO NO BAIRRO</p><h2 id="modal-title">Painel</h2></div>
+                <button class="close-modal" id="close-modal" aria-label="Fechar">×</button>
+            </div>
+            <div class="modal-content" id="modal-content"></div>
+        </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script>
+/* ==================================================
+   OLHO NO BAIRRO
+   Interface original + autenticação Supabase disponível nas Configurações.
+   Publicações e interações ainda serão migradas em etapa própria.
+   ================================================== */
+
+const STORAGE = {
+    profile: "olho_profile",
+    settings: "olho_settings",
+    posts: "olho_posts",
+    favorites: "olho_favorites",
+    reactions: "olho_reactions",
+    filters: "olho_filters"
+};
+
+const CATEGORIES = [
+    "Trânsito", "Infraestrutura", "Segurança", "Eventos",
+    "Clima", "Serviços", "Comércio", "Outros"
+];
+
+const defaults = {
+    profile: { name: "Morador", username: "morador", bio: "", photo: "" },
+    settings: {
+        theme: "dark", fontSize: "100",
+        reduceMotion: false, notifications: {
+            likes: true, comments: true, followers: true, messages: true, neighborhood: true
+        },
+        region: "São Mateus", language: "pt-BR", visibility: "public",
+        messagePermission: "everyone"
+    },
+    filters: { categories: [...CATEGORIES], order: "recent" }
+};
+
+function readStore(key, fallback) {
+    try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : structuredClone(fallback);
+    } catch {
+        return structuredClone(fallback);
+    }
+}
+
+function saveStore(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+    } catch {
+        notify("Não foi possível salvar. O armazenamento do navegador pode estar cheio.");
+        return false;
+    }
+}
+
+let profile = readStore(STORAGE.profile, defaults.profile);
+let settings = readStore(STORAGE.settings, defaults.settings);
+let posts = readStore(STORAGE.posts, []);
+let favorites = readStore(STORAGE.favorites, []);
+let reactions = readStore(STORAGE.reactions, { liked: [], reposted: [] });
+let profileTab = "posts";
+let openCommentPosts = new Set();
+reactions.following = reactions.following || [];
+profile.followers = profile.followers || [];
+let filters = readStore(STORAGE.filters, defaults.filters);
+
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modal-title");
+const modalContent = document.getElementById("modal-content");
+const feed = document.getElementById("feed");
+const searchInput = document.getElementById("search");
+let toastTimer;
+let activeView = "home";
+
+function notify(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    }[char]));
+}
+
+function formatCommentText(value = "") {
+    return escapeHTML(value).replace(/(^|\s)(@[\wÀ-ÿ._-]+)/g, '$1<span class="comment-mention">$2</span>');
+}
+
+function applySettings() {
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.style.setProperty("--user-font-scale", String(Number(settings.fontSize) / 100));
+    document.documentElement.style.fontSize = `${Number(settings.fontSize) / 100 * 16}px`;
+    document.documentElement.classList.toggle("reduce-motion", Boolean(settings.reduceMotion));
+}
+
+function openModal(title, content, sidePanel = false) {
+    modal.classList.toggle("side-panel-mode", sidePanel);
+    modal.classList.toggle("publish-modal-mode", title === "Criar publicação");
+    modal.classList.toggle("auth-modal-mode", title === "Criar sua conta" || title === "Entrar na sua conta");
+    modal.classList.toggle("full-screen-mode", title === "Sobre nós");
+    modalTitle.textContent = title;
+    modalContent.innerHTML = content;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    const firstInput = modalContent.querySelector("input, textarea, select, button");
+    if (firstInput) firstInput.focus({ preventScroll: true });
+}
+
+function closeModal() {
+    if (chatRealtimeChannel && window.olhoSupabase) { window.olhoSupabase.removeChannel(chatRealtimeChannel); chatRealtimeChannel = null; }
+    activeChatConversation = null;
+    // Mantém o modo visual atual durante a animação de saída.
+    // O próximo openModal() define novamente o modo antes de abrir.
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+}
+
+function emptyState(title, description, symbol = "◎") {
+    return `<div class="empty-state"><div class="empty-symbol">${symbol}</div>
+        <h2>${escapeHTML(title)}</h2><p>${escapeHTML(description)}</p></div>`;
+}
+
+function renderFeed() {
+    if (!feed) return;
+    const query = (searchInput?.value || "").trim().toLocaleLowerCase("pt-BR");
+    let visible = posts.filter(post => filters.categories.includes(post.category) &&
+        (!query || `${post.text} ${post.category} ${profile.name}`.toLocaleLowerCase("pt-BR").includes(query)));
+
+    if (filters.order === "oldest") visible.sort((a, b) => a.createdAt - b.createdAt);
+    else if (filters.order === "popular") visible.sort((a, b) => ((b.likes || 0) + (b.reposts || 0)) - ((a.likes || 0) + (a.reposts || 0)));
+    else visible.sort((a, b) => b.createdAt - a.createdAt);
+
+    if (!visible.length) {
+        feed.innerHTML = emptyState(query ? "Nenhum resultado encontrado" : "Seu bairro começa por aqui",
+            query ? "Tente pesquisar por outro termo." : "Ainda não há publicações. Quando você criar uma, ela aparecerá aqui.", query ? "⌕" : "＋");
+        return;
+    }
+
+    feed.innerHTML = visible.map(post => {
+        const isFavorite = favorites.includes(post.id);
+        const liked = reactions.liked.includes(post.id);
+        const reposted = reactions.reposted.includes(post.id);
+        const image = post.image ? `<img class="post-image" src="${post.image}" alt="Imagem da publicação">` : "";
+        const location = `<div class="post-location"><span>⌖ ${escapeHTML(post.neighborhood || "Bairro não informado")}</span><span>Rua: ${escapeHTML(post.street || "Não informada")}</span>${post.reference ? `<span>Referência: ${escapeHTML(post.reference)}</span>` : ""}</div>`;
+        const date = new Date(post.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+        const postAuthorName = post.author || profile.name;
+        const postAuthorUsername = post.authorUsername || profile.username;
+        const isOwnPost = (currentUser && post.userId === currentUser.id) || (!post.userId && postAuthorUsername === profile.username);
+        const isFollowingAuthor = post.userId ? followsCache.has(post.userId) : reactions.following.includes(postAuthorUsername);
+        const avatarUrl = post.authorAvatar || (isOwnPost ? profile.photo : "");
+        const postAvatar = avatarUrl ? `<img class="post-author-avatar" src="${escapeHTML(avatarUrl)}" alt="Foto de ${escapeHTML(postAuthorName)}">` : `<span class="post-author-avatar avatar-fallback" aria-hidden="true">◎</span>`;
+        const followControl = isOwnPost ? "" : `<button class="text-btn follow-toggle ${isFollowingAuthor ? "is-following" : ""}" type="button" data-follow="${escapeHTML(post.userId || postAuthorUsername)}">${isFollowingAuthor ? "Seguindo" : "Seguir"}</button>`;
+        return `<article class="post-card" data-post-id="${post.id}">
+            <div class="post-meta"><div class="post-author"><button class="profile-link" type="button" data-open-profile="${escapeHTML(post.userId || "")}">${postAvatar}<span><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></span></button></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
+            <p class="post-text">${escapeHTML(post.text)}</p>${image}${location}
+            <div class="post-stats"><span>${post.likes || 0} curtida(s)</span><span>${post.reposts || 0} republicação(ões)</span><span>${(post.comments || []).length} comentário(s)</span></div>
+            <div class="post-footer post-actions"><time>${date}</time>
+                <button class="post-action-btn ${liked ? "is-liked" : ""}" data-like="${post.id}" type="button">${liked ? "♥ Curtido" : "♡ Curtir"}</button>
+                <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button">${reposted ? "↻ Republicado" : "↻ Republicar"}</button>
+                <button class="favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button">${isFavorite ? "♥ Salvo" : "♡ Favoritar"}</button>
+                <button class="text-btn" type="button" data-toggle-comments="${post.id}">Comentários (${(post.comments || []).length})</button>
+                ${isOwnPost ? `<button class="text-btn danger-btn" type="button" data-delete-post="${post.id}">Apagar</button>` : ""}
+            </div>
+            <section class="comments-area" data-comments-area="${post.id}" aria-label="Comentários da publicação" ${openCommentPosts.has(post.id) ? "" : "hidden"}>
+                <div class="comments-heading"><strong>Comentários</strong><button class="text-btn" type="button" data-close-comments="${post.id}" aria-label="Fechar comentários">Fechar ×</button></div>
+                <div class="comments-list">${(post.comments || []).map(comment => `<div class="comment-item"><div class="comment-author-row"><button class="profile-link" type="button" data-open-profile="${escapeHTML(comment.userId || "")}">${comment.authorAvatar ? `<img class="comment-avatar" src="${escapeHTML(comment.authorAvatar)}" alt="">` : `<span class="comment-avatar">${escapeHTML((comment.author || "M").slice(0,1).toUpperCase())}</span>`}<span class="comment-author-button">${escapeHTML(comment.author || "Morador")}</span></button></div><p>${formatCommentText(comment.text)}</p><div class="comment-meta"><time>${new Date(comment.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</time><button class="comment-like ${((comment.likedBy || []).includes(currentUser?.id)) ? "is-liked" : ""}" type="button" data-comment-like="${post.id}" data-comment-id="${comment.id}">${((comment.likedBy || []).includes(currentUser?.id)) ? "♥ Curtido" : "♡ Curtir"} · ${comment.likes || 0}</button></div></div>`).join("") || `<p class="no-comments">Ainda não há comentários.</p>`}</div>
+                <form class="comment-form" data-comment-form="${post.id}"><input name="comment" list="comment-mention-list" maxlength="400" required placeholder="Comente... use @ para marcar pessoas" aria-label="Escreva um comentário"><datalist id="comment-mention-list"><option value="@${escapeHTML(profile.username)}"></option></datalist><button type="submit" aria-label="Enviar comentário">Enviar</button></form>
+            </section></article>`;
+    }).join("");
+}
+
+async function openProfile(tab = profileTab) {
+    profileTab = tab;
+    let remoteFollowerCount = profile.followers.length;
+    let remoteFollowingCount = reactions.following.length;
+    if (currentUser && window.olhoSupabase) {
+        const client = window.olhoSupabase;
+        const { data } = await client.from("profiles").select("id,display_name,username,bio,avatar_url").eq("id", currentUser.id).maybeSingle();
+        if (data) { profile = { ...profile, name: data.display_name || profile.name, username: data.username || profile.username, bio: data.bio || "", photo: data.avatar_url || "" }; profileCache[currentUser.id] = data; saveStore(STORAGE.profile, profile); }
+        const [{ count: followersCount }, { count: followingCount }] = await Promise.all([
+            client.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", currentUser.id),
+            client.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", currentUser.id)
+        ]);
+        remoteFollowerCount = followersCount || 0;
+        remoteFollowingCount = followingCount || 0;
+    }
+    const photo = profile.photo ? `<img src="${profile.photo}" alt="Foto de perfil">` : `<div class="avatar-fallback">◎</div>`;
+    const myPosts = posts.filter(post => !post.authorUsername || post.authorUsername === profile.username);
+    const profileDetails = `<form class="panel-form" id="profile-form">
+        <div class="profile-preview" id="profile-photo-preview">${photo}<div><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username)}</span></div></div>
+        <label>Nome<input name="name" maxlength="40" required value="${escapeHTML(profile.name)}"></label>
+        <label>Nome do seu bairro<input name="username" maxlength="40" required value="${escapeHTML(profile.username)}" placeholder="Ex.: São Mateus"><small>Informe o bairro que você representa na comunidade.</small></label>
+        <label>Biografia<textarea name="bio" rows="3" maxlength="160" placeholder="Conte um pouco sobre você">${escapeHTML(profile.bio)}</textarea></label>
+        <label>Foto de perfil<input name="photo" type="file" accept="image/*"><small>Escolha uma imagem e ajuste o enquadramento antes de salvar.</small></label>
+        <div class="photo-adjust-box" id="photo-adjust-box" hidden>
+            <div class="photo-adjust-preview"><img id="photo-adjust-image" alt="Prévia ajustável da foto"></div>
+            <label>Zoom <input id="photo-zoom" type="range" min="1" max="2.5" step="0.05" value="1"></label>
+            <label>Enquadramento horizontal <input id="photo-x" type="range" min="0" max="100" value="50"></label>
+            <label>Enquadramento vertical <input id="photo-y" type="range" min="0" max="100" value="50"></label>
+            <small>Use os controles para centralizar a parte da imagem que deseja mostrar.</small>
+        </div>
+        <div class="form-actions"><button class="secondary-btn" type="button" id="remove-profile-photo">Remover foto</button><button class="primary-btn" type="submit">Salvar perfil</button></div></form>`;
+    const postsPanel = myPosts.length ? `<div class="my-posts-list">${myPosts.sort((a,b) => b.createdAt-a.createdAt).map(post => `<article class="my-post-item">
+        <div class="my-post-top"><span class="post-category">${escapeHTML(post.category)}</span><time>${new Date(post.createdAt).toLocaleDateString("pt-BR")}</time></div>
+        <p>${escapeHTML(post.text)}</p>${post.image ? `<img class="my-post-image" src="${post.image}" alt="Imagem da publicação">` : ""}
+        <div class="form-actions"><button class="secondary-btn" type="button" data-edit-post="${post.id}">Editar</button><button class="secondary-btn danger-btn" type="button" data-profile-delete="${post.id}">Apagar</button></div></article>`).join("")}</div>` : emptyState("Você ainda não publicou nada", "Suas publicações aparecerão aqui. Quando criar uma, poderá editar ou apagar por esta aba.", "＋");
+    const repostedPosts = posts.filter(post => reactions.reposted.includes(post.id)).sort((a,b) => b.createdAt-a.createdAt);
+    const repostsPanel = repostedPosts.length ? `<div class="my-posts-list">${repostedPosts.map(post => `<article class="my-post-item"><div class="my-post-top"><span class="post-category">Republicação</span><time>${new Date(post.createdAt).toLocaleDateString("pt-BR")}</time></div><p>${escapeHTML(post.text)}</p><div class="form-actions"><button class="secondary-btn danger-btn" type="button" data-unrepost="${post.id}">Remover republicação</button></div></article>`).join("")}</div>` : emptyState("Nenhuma republicação", "As publicações que você republicar aparecerão aqui.", "↻");
+    const myComments = posts.flatMap(post => (post.comments || []).filter(comment => comment.authorUsername === profile.username || (!comment.authorUsername && comment.author === profile.name)).map(comment => ({...comment, postId: post.id, postText: post.text})) ).sort((a,b) => b.createdAt-a.createdAt);
+    const commentsPanel = myComments.length ? `<div class="my-posts-list">${myComments.map(comment => `<article class="my-post-item"><div class="my-post-top"><strong>Seu comentário</strong><time>${new Date(comment.createdAt).toLocaleDateString("pt-BR")}</time></div><p>${escapeHTML(comment.text)}</p><small class="comment-context">Em: ${escapeHTML(comment.postText.slice(0,110))}${comment.postText.length > 110 ? "…" : ""}</small><div class="form-actions"><button class="secondary-btn" type="button" data-edit-comment="${comment.postId}" data-comment-id="${comment.id}">Editar</button><button class="secondary-btn danger-btn" type="button" data-delete-comment="${comment.postId}" data-comment-id="${comment.id}">Apagar</button></div></article>`).join("")}</div>` : emptyState("Você ainda não comentou", "Os comentários que você fizer nas publicações aparecerão aqui.", "▤");
+
+    const tabs = [
+        ["posts", "Publicações"], ["reposts", "Republicações"], ["comments", "Comentários"], ["about", "Editar perfil"]
+    ];
+    const panels = { posts: postsPanel, reposts: repostsPanel, comments: commentsPanel, about: profileDetails };
+    openModal("Meu perfil", `<div class="profile-overview"><div class="profile-overview-avatar">${photo}</div><div class="profile-overview-main"><strong>${escapeHTML(profile.name)}</strong><span>${escapeHTML(profile.username || settings.region)}</span><p>${escapeHTML(profile.bio || "Morador da comunidade")}</p></div></div><div class="profile-stats"><div><strong>${myPosts.length}</strong><span>Publicações</span></div><div><strong>${remoteFollowerCount}</strong><span>Seguidores</span></div><div><strong>${remoteFollowingCount}</strong><span>Seguindo</span></div></div><div class="profile-tabs profile-tabs-four" role="tablist">${tabs.map(([key,label]) => `<button type="button" class="${tab === key ? "active" : ""}" data-profile-tab="${key}">${label}</button>`).join("")}</div><div class="profile-tab-content">${panels[tab] || postsPanel}</div>`, true);
+
+    const form = document.getElementById("profile-form");
+    if (form) {
+        let photoDraft = profile.photo || "";
+        let originalPhotoDraft = "";
+        const adjustBox = document.getElementById("photo-adjust-box");
+        const adjustImage = document.getElementById("photo-adjust-image");
+        const zoomControl = document.getElementById("photo-zoom");
+        const xControl = document.getElementById("photo-x");
+        const yControl = document.getElementById("photo-y");
+        const preview = document.getElementById("profile-photo-preview");
+        const updateAdjustPreview = () => {
+            const zoom = Number(zoomControl.value);
+            adjustImage.style.transform = `scale(${zoom})`;
+            adjustImage.style.objectPosition = `${xControl.value}% ${yControl.value}%`;
+        };
+        [zoomControl, xControl, yControl].forEach(control => control.addEventListener("input", updateAdjustPreview));
+        const updatePhotoPreview = value => {
+            const currentImage = preview.querySelector("img");
+            const currentFallback = preview.querySelector(".avatar-fallback");
+            if (value) {
+                if (currentImage) currentImage.src = value;
+                else { const img = document.createElement("img"); img.alt = "Prévia da foto de perfil"; img.src = value; currentFallback.replaceWith(img); }
+            } else if (currentImage) {
+                const fallback = document.createElement("div"); fallback.className = "avatar-fallback"; fallback.textContent = "◎"; currentImage.replaceWith(fallback);
+            }
+        };
+        form.photo.addEventListener("change", async () => {
+            const file = form.photo.files[0];
+            if (!file) return;
+            if (!file.type.startsWith("image/")) { notify("Selecione um arquivo de imagem."); form.photo.value = ""; return; }
+            if (file.size > 1200000) { notify("Escolha uma imagem de até 1,2 MB."); form.photo.value = ""; return; }
+            try {
+                originalPhotoDraft = await fileToDataURL(file);
+                photoDraft = originalPhotoDraft;
+                adjustImage.src = originalPhotoDraft;
+                adjustBox.hidden = false;
+                zoomControl.value = 1; xControl.value = 50; yControl.value = 50;
+                updateAdjustPreview();
+                updatePhotoPreview(photoDraft);
+            } catch { notify("Não foi possível carregar essa imagem."); }
+        });
+        document.getElementById("remove-profile-photo").addEventListener("click", () => {
+            photoDraft = ""; originalPhotoDraft = ""; form.photo.value = ""; adjustBox.hidden = true; updatePhotoPreview("");
+        });
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const client = window.olhoSupabase;
+            if (!client) { notify("Conexão com Supabase indisponível."); return; }
+            const submitButton = form.querySelector('button[type="submit"]');
+            submitButton.disabled = true; submitButton.textContent = "Salvando...";
+            try {
+                const { data: authData, error: authError } = await client.auth.getUser();
+                if (authError) throw authError;
+                const user = authData.user;
+                if (!user) throw new Error("Entre na sua conta antes de salvar o perfil.");
+                currentUser = user;
+                if (originalPhotoDraft) {
+                    photoDraft = await cropProfilePhoto(originalPhotoDraft, Number(zoomControl.value), Number(xControl.value), Number(yControl.value));
+                    const imageBlob = await (await fetch(photoDraft)).blob();
+                    const imagePath = `${user.id}/avatar.jpg`;
+                    const { error: uploadError } = await client.storage.from("avatars").upload(imagePath, imageBlob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+                    if (uploadError) throw uploadError;
+                    const { data: urlData } = client.storage.from("avatars").getPublicUrl(imagePath);
+                    photoDraft = `${urlData.publicUrl}?v=${Date.now()}`;
+                }
+                const updated = { id: user.id, display_name: form.name.value.trim(), username: form.username.value.trim(), bio: form.bio.value.trim(), avatar_url: photoDraft || null, updated_at: new Date().toISOString() };
+                const { error: profileError } = await client.from("profiles").upsert(updated, { onConflict: "id" });
+                if (profileError) throw profileError;
+                profile = { ...profile, name: updated.display_name, username: updated.username, bio: updated.bio, photo: photoDraft };
+                profileCache[user.id] = updated;
+                saveStore(STORAGE.profile, profile);
+                await loadRemotePosts(false);
+                renderFeed(); openProfile("about"); notify("Perfil sincronizado com todas as contas!");
+            } catch (error) {
+                console.error("Erro ao salvar perfil:", error);
+                notify("Não foi possível salvar o perfil: " + (error.message || "erro desconhecido"));
+            } finally {
+                if (submitButton.isConnected) { submitButton.disabled = false; submitButton.textContent = "Salvar perfil"; }
+            }
+        });
+    }
+}
+
+async function openPublicProfile(userId) {
+    const client = window.olhoSupabase;
+    if (!client || !userId) return;
+    openModal("Perfil do morador", `<div class="chat-status">Carregando perfil...</div>`, true);
+    const { data: person, error } = await client.from("profiles").select("id,display_name,username,bio,avatar_url").eq("id", userId).maybeSingle();
+    if (error || !person) { modalContent.innerHTML = emptyState("Perfil indisponível", "Não foi possível carregar este perfil."); return; }
+    profileCache[userId] = person;
+    const [{ count: followers }, { count: following }, { data: userPosts }] = await Promise.all([
+        client.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", userId),
+        client.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", userId),
+        client.from("posts").select("id,content,bairro,rua,category,image_url,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30)
+    ]);
+    const mine = currentUser?.id === userId;
+    const isFollowing = followsCache.has(userId);
+    const avatar = person.avatar_url ? `<img class="public-profile-avatar" src="${escapeHTML(person.avatar_url)}" alt="Foto de perfil">` : `<span class="public-profile-avatar">${escapeHTML((person.display_name || "M").slice(0,1).toUpperCase())}</span>`;
+    const items = (userPosts || []).map(post => `<article class="public-profile-post"><small>${escapeHTML(post.category || "Outros")} · ${escapeHTML(post.bairro || "Zona Leste")}</small><p>${escapeHTML(post.content || "")}</p>${post.image_url ? `<img src="${escapeHTML(post.image_url)}" alt="Imagem da publicação">` : ""}<small>${new Date(post.created_at).toLocaleDateString("pt-BR")}</small></article>`).join("") || emptyState("Nenhuma publicação", "Este morador ainda não publicou nada.");
+    modalContent.innerHTML = `<div class="public-profile-head">${avatar}<div><h3>${escapeHTML(person.display_name || "Morador")}</h3><p>${escapeHTML(person.username || "Morador da Zona Leste")}</p></div></div><p class="public-profile-bio">${escapeHTML(person.bio || "Morador da comunidade")}</p><div class="public-profile-stats"><span><strong>${(userPosts || []).length}</strong>Publicações</span><span><strong>${followers || 0}</strong>Seguidores</span><span><strong>${following || 0}</strong>Seguindo</span></div><div class="public-profile-actions">${mine ? "" : `<button class="primary-btn" type="button" data-public-follow="${userId}">${isFollowing ? "Deixar de seguir" : "Seguir"}</button><button class="secondary-btn" type="button" data-public-message="${userId}">Enviar mensagem</button>`}</div><h3>Publicações</h3>${items}`;
+}
+
+async function toggleRemoteFollow(userId) {
+    const client = window.olhoSupabase;
+    if (!client) return;
+    const { data: authData } = await client.auth.getUser();
+    currentUser = authData?.user || null;
+    if (!currentUser) { openAuth("login"); return; }
+    if (userId === currentUser.id) return;
+    if (followsCache.has(userId)) {
+        const { error } = await client.from("user_follows").delete().eq("follower_id", currentUser.id).eq("following_id", userId);
+        if (error) { notify("Não foi possível deixar de seguir: " + error.message); return; }
+        followsCache.delete(userId);
+    } else {
+        const { error } = await client.from("user_follows").insert({ follower_id: currentUser.id, following_id: userId });
+        if (error && error.code !== "23505") { notify("Não foi possível seguir: " + error.message); return; }
+        followsCache.add(userId);
+    }
+    await loadRemotePosts(false);
+    await openPublicProfile(userId);
+}
+
+async function openPrivateMessage(userId) {
+    const client = window.olhoSupabase;
+    const { data } = await client.auth.getUser();
+    currentUser = data?.user || null;
+    if (!currentUser) { openAuth("login"); return; }
+    openModal("Chat", `<div id="chat-status" class="chat-status">Abrindo conversa privada...</div><div id="chat-conversation-list"></div>`, true);
+    await startChatWith(userId);
+}
+
+function openEditComment(postId, commentId) {
+    const post = posts.find(item => item.id === postId);
+    const comment = post?.comments?.find(item => item.id === commentId);
+    if (!post || !comment) return;
+    openModal("Editar comentário", `<form class="panel-form" id="edit-comment-form"><label>Comentário<textarea name="text" rows="4" maxlength="400" required>${escapeHTML(comment.text)}</textarea></label><div class="form-actions"><button class="primary-btn" type="submit">Salvar comentário</button><button class="secondary-btn" type="button" id="cancel-comment-edit">Cancelar</button></div></form>`, true);
+    document.getElementById("cancel-comment-edit").addEventListener("click", () => openProfile("comments"));
+    document.getElementById("edit-comment-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const text = event.currentTarget.text.value.trim();
+        if (!text) return;
+        comment.text = text;
+        if (saveStore(STORAGE.posts, posts)) { renderFeed(); openProfile("comments"); notify("Comentário atualizado."); }
+    });
+}
+
+function openEditPost(id) {
+    const post = posts.find(item => item.id === id);
+    if (!post) return;
+    openModal("Editar publicação", `<form class="panel-form" id="edit-post-form">
+        <label>Texto da publicação<textarea name="text" rows="6" maxlength="1200" required>${escapeHTML(post.text)}</textarea></label>
+        <label>Categoria<select name="category">${CATEGORIES.map(category => `<option value="${category}" ${post.category === category ? "selected" : ""}>${category}</option>`).join("")}</select></label>
+        ${post.image ? `<img class="post-preview" src="${post.image}" alt="Imagem atual">` : ""}
+        <label>Trocar imagem (opcional)<input name="image" type="file" accept="image/*"></label>
+        <label class="check-row">Remover imagem atual<input name="removeImage" type="checkbox"></label>
+        <div class="form-actions"><button class="primary-btn" type="submit">Salvar alterações</button><button class="secondary-btn" type="button" id="cancel-edit">Cancelar</button></div></form>`, true);
+    const form = document.getElementById("edit-post-form");
+    form.addEventListener("submit", async event => {
+        event.preventDefault(); const file = form.image.files[0];
+        if (file && file.size > 1200000) { notify("Escolha uma imagem de até 1,2 MB."); return; }
+        if (file) post.image = await fileToDataURL(file); else if (form.removeImage.checked) post.image = "";
+        post.text = form.text.value.trim(); post.category = form.category.value;
+        if (saveStore(STORAGE.posts, posts)) { renderFeed(); openProfile("posts"); notify("Publicação atualizada."); }
+    });
+    document.getElementById("cancel-edit").addEventListener("click", () => openProfile("posts"));
+}
+
+
+let currentUser = null;
+let postsChannel = null;
+let remotePostsReady = false;
+let profileCache = {};
+let followsCache = new Set();
+
+function mapRemotePost(row, authorProfile = {}) {
+    return {
+        id: row.id, userId: row.user_id, text: row.content || "",
+        neighborhood: row.bairro || "", street: row.rua || "", reference: row.ponto_referencia || "",
+        category: row.category || "Outros", image: row.image_url || "",
+        createdAt: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+        updatedAt: row.updated_at ? new Date(row.updated_at).getTime() : Date.now(),
+        likes: 0, reposts: 0, comments: [],
+        author: authorProfile.display_name || "Morador",
+        authorUsername: authorProfile.username || "",
+        authorAvatar: authorProfile.avatar_url || ""
+    };
+}
+
+async function loadRemotePosts(showErrors = true) {
+    const client = window.olhoSupabase;
+    if (!client) return false;
+    const { data: authData, error: authError } = await client.auth.getUser();
+    if (authError) {
+        if (showErrors) notify("Não foi possível verificar sua conta: " + authError.message);
+        return false;
+    }
+    currentUser = authData.user || null;
+    if (currentUser) await ensureOwnRemoteProfile();
+
+    const { data: rows, error } = await client.from("posts")
+        .select("id,user_id,content,bairro,rua,ponto_referencia,created_at,updated_at,category,image_url")
+        .order("created_at", { ascending: false });
+    if (error) {
+        if (showErrors) notify("Não foi possível carregar as publicações. Verifique as permissões da tabela posts no Supabase.");
+        console.error("Erro ao carregar posts:", error); return false;
+    }
+
+    const postRows = rows || [];
+    const postIds = postRows.map(row => row.id);
+    const userIds = [...new Set(postRows.map(row => row.user_id).filter(Boolean))];
+    let profileMap = {};
+    if (userIds.length) {
+        const { data: profileRows, error: profileError } = await client.from("profiles")
+            .select("id,display_name,username,bio,avatar_url").in("id", userIds);
+        if (!profileError) profileMap = Object.fromEntries((profileRows || []).map(item => [item.id, item]));
+        else console.warn("Não foi possível carregar perfis:", profileError);
+    }
+    profileCache = { ...profileCache, ...profileMap };
+
+    const mapped = postRows.map(row => mapRemotePost(row, profileMap[row.user_id] || {}));
+    if (postIds.length) {
+        const [likesResult, repostsResult, commentsResult] = await Promise.all([
+            client.from("post_likes").select("post_id,user_id").in("post_id", postIds),
+            client.from("post_reposts").select("post_id,user_id").in("post_id", postIds),
+            client.from("post_comments").select("id,post_id,user_id,content,created_at").in("post_id", postIds).order("created_at", { ascending: true })
+        ]);
+        const commentRows = commentsResult.data || [];
+        const commentUserIds = [...new Set(commentRows.map(row => row.user_id).filter(Boolean))];
+        let commentProfiles = {};
+        if (commentUserIds.length) {
+            const { data } = await client.from("profiles").select("id,display_name,username,avatar_url").in("id", commentUserIds);
+            commentProfiles = Object.fromEntries((data || []).map(person => [person.id, person]));
+            profileCache = { ...profileCache, ...commentProfiles };
+        }
+        const commentIds = commentRows.map(row => row.id);
+        let commentLikes = [];
+        if (commentIds.length) {
+            const { data } = await client.from("comment_likes").select("comment_id,user_id").in("comment_id", commentIds);
+            commentLikes = data || [];
+        }
+        for (const post of mapped) {
+            post.likes = (likesResult.data || []).filter(row => row.post_id === post.id).length;
+            post.reposts = (repostsResult.data || []).filter(row => row.post_id === post.id).length;
+            post.comments = commentRows.filter(row => row.post_id === post.id).map(row => {
+                const person = commentProfiles[row.user_id] || {};
+                const likedBy = commentLikes.filter(like => like.comment_id === row.id).map(like => like.user_id);
+                return { id: row.id, userId: row.user_id, author: person.display_name || "Morador", authorUsername: person.username || "", authorAvatar: person.avatar_url || "", text: row.content, createdAt: new Date(row.created_at).getTime(), likes: likedBy.length, likedBy };
+            });
+        }
+    }
+    posts = mapped;
+    if (currentUser) {
+        const { data: followingRows } = await client.from("user_follows").select("following_id").eq("follower_id", currentUser.id);
+        followsCache = new Set((followingRows || []).map(row => row.following_id));
+    } else followsCache = new Set();
+    remotePostsReady = true;
+    renderFeed();
+    return true;
+}
+
+async function ensureOwnRemoteProfile() {
+    const client = window.olhoSupabase;
+    if (!client || !currentUser) return;
+    const { data } = await client.from("profiles").select("id,display_name,username,bio,avatar_url").eq("id", currentUser.id).maybeSingle();
+    if (data) {
+        profileCache[currentUser.id] = data;
+        profile = { ...profile, name: data.display_name || profile.name, username: data.username || profile.username, bio: data.bio || "", photo: data.avatar_url || "" };
+        saveStore(STORAGE.profile, profile);
+        return;
+    }
+    const seed = { id: currentUser.id, display_name: profile.name || "Morador", username: profile.username || "morador", bio: profile.bio || "", avatar_url: profile.photo || null };
+    const { error } = await client.from("profiles").upsert(seed, { onConflict: "id" });
+    if (error) console.warn("Não foi possível criar o perfil inicial:", error);
+}
+
+function watchRemotePosts() {
+    const client = window.olhoSupabase;
+    if (!client || postsChannel) return;
+    postsChannel = client.channel("olho-social-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "user_follows" }, () => loadRemotePosts(false))
+        .subscribe();
+}
+
+async function initializeRemotePosts() {
+    await loadRemotePosts();
+    watchRemotePosts();
+}
+
+function openAuth(mode = "login") {
+    const isSignup = mode === "signup";
+    openModal(isSignup ? "Criar sua conta" : "Entrar na sua conta", `
+        <section class="settings-section account-highlight auth-page" id="account-settings-section">
+            <div class="auth-intro"><span class="auth-symbol">◎</span><p>${isSignup ? "Faça parte da comunidade" : "Que bom ter você de volta"}</p></div>
+            <div id="auth-status" class="local-warning" role="status">Verificando sua sessão...</div>
+            <form class="panel-form" id="auth-form">
+                <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="seuemail@exemplo.com" required></label>
+                <label>Senha<input type="password" name="password" autocomplete="${isSignup ? "new-password" : "current-password"}" minlength="6" placeholder="Mínimo de 6 caracteres" required></label>
+                <button class="primary-btn auth-submit" type="submit">${isSignup ? "Criar conta" : "Entrar"}</button>
+            </form>
+            <div class="auth-switch">${isSignup ? 'Já tem uma conta? <button type="button" id="switch-auth-mode">Entrar</button>' : 'Ainda não tem uma conta? <button type="button" id="switch-auth-mode">Cadastrar</button>'}</div>
+            <div class="form-actions"><button class="secondary-btn" type="button" id="auth-logout" hidden>Sair da conta</button></div>
+            <p class="local-warning auth-note">O acesso é realizado com segurança pelo Supabase.</p>
+        </section>`, false);
+
+    const authForm = document.getElementById("auth-form");
+    const authStatus = document.getElementById("auth-status");
+    const logoutButton = document.getElementById("auth-logout");
+    const authSwitch = document.querySelector(".auth-switch");
+    const submitButton = authForm.querySelector('button[type="submit"]');
+    const supabaseClient = window.olhoSupabase;
+
+    document.getElementById("switch-auth-mode").addEventListener("click", () => openAuth(isSignup ? "login" : "signup"));
+
+    const refreshAuthStatus = async () => {
+        if (!supabaseClient) {
+            authStatus.textContent = "Não foi possível carregar a conexão com o Supabase. Confira sua conexão e atualize a página.";
+            submitButton.disabled = true;
+            return null;
+        }
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) { authStatus.textContent = "Não foi possível verificar a sessão: " + error.message; return null; }
+        const user = data.session?.user;
+        if (user) {
+            authStatus.textContent = `Conectado como ${user.email}`;
+            authForm.hidden = true;
+            authSwitch.hidden = true;
+            logoutButton.hidden = false;
+        } else {
+            authStatus.textContent = isSignup ? "Preencha os campos para criar sua conta." : "Informe seu e-mail e sua senha para continuar.";
+            authForm.hidden = false;
+            authSwitch.hidden = false;
+            logoutButton.hidden = true;
+        }
+        return user;
+    };
+
+    refreshAuthStatus();
+    authForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!supabaseClient) return notify("A conexão com o Supabase não foi carregada.");
+        const email = authForm.querySelector('[name="email"]').value.trim();
+        const password = authForm.querySelector('[name="password"]').value;
+        if (!email || !password || password.length < 6) {
+            authStatus.textContent = "Informe um e-mail válido e uma senha com pelo menos 6 caracteres.";
+            return;
+        }
+        submitButton.disabled = true;
+        try {
+            if (isSignup) {
+                const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+                if (error) throw error;
+                authStatus.textContent = data.session ? "Conta criada e conectada!" : "Cadastro iniciado. Confira seu e-mail, se a confirmação estiver ativada.";
+                if (data.session) {
+                    await refreshAuthStatus();
+                    await initializeRemotePosts();
+                    await ensureOwnRemoteProfile();
+                }
+            } else {
+                const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                notify("Login realizado com sucesso.");
+                await refreshAuthStatus();
+                await initializeRemotePosts();
+            }
+        } catch (error) {
+            authStatus.textContent = error.message || (isSignup ? "Não foi possível criar a conta." : "Não foi possível entrar.");
+        } finally { submitButton.disabled = false; }
+    });
+    logoutButton.addEventListener("click", async () => {
+        if (!supabaseClient) return;
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) { authStatus.textContent = error.message; return; }
+        notify("Você saiu da conta.");
+        await refreshAuthStatus();
+        currentUser = null;
+        await loadRemotePosts(false);
+    });
+}
+
+function openSettings() {
+    const n = settings.notifications;
+    openModal("Configurações", `
+        <form class="panel-form" id="settings-form">
+            <section class="settings-section">
+                <h3>Aparência</h3>
+                <label>Tema<select name="theme"><option value="dark" ${settings.theme === "dark" ? "selected" : ""}>Escuro</option><option value="light" ${settings.theme === "light" ? "selected" : ""}>Claro</option></select></label>
+                <label>Tamanho da fonte<select name="fontSize"><option value="90" ${settings.fontSize === "90" ? "selected" : ""}>Pequena</option><option value="100" ${settings.fontSize === "100" ? "selected" : ""}>Normal</option><option value="115" ${settings.fontSize === "115" ? "selected" : ""}>Grande</option><option value="130" ${settings.fontSize === "130" ? "selected" : ""}>Muito grande</option></select></label>
+                <label class="check-row">Reduzir animações<input type="checkbox" name="reduceMotion" ${settings.reduceMotion ? "checked" : ""}></label>
+            </section>
+            <section class="settings-section">
+                <h3>Notificações</h3>
+                <div class="check-grid">
+                    <label class="check-row">Curtidas<input type="checkbox" name="likes" ${n.likes ? "checked" : ""}></label>
+                    <label class="check-row">Comentários<input type="checkbox" name="comments" ${n.comments ? "checked" : ""}></label>
+                    <label class="check-row">Seguidores<input type="checkbox" name="followers" ${n.followers ? "checked" : ""}></label>
+                    <label class="check-row">Mensagens<input type="checkbox" name="messages" ${n.messages ? "checked" : ""}></label>
+                    <label class="check-row">Atividades do bairro<input type="checkbox" name="neighborhood" ${n.neighborhood ? "checked" : ""}></label>
+                </div>
+            </section>
+            <section class="settings-section">
+                <h3>Privacidade e preferências</h3>
+                <label>Visibilidade do perfil<select name="visibility"><option value="public" ${settings.visibility === "public" ? "selected" : ""}>Público</option><option value="private" ${settings.visibility === "private" ? "selected" : ""}>Privado (preferência local)</option></select></label>
+                <label>Quem pode enviar mensagens<select name="messagePermission"><option value="everyone" ${settings.messagePermission === "everyone" ? "selected" : ""}>Todos</option><option value="following" ${settings.messagePermission === "following" ? "selected" : ""}>Pessoas que sigo</option><option value="nobody" ${settings.messagePermission === "nobody" ? "selected" : ""}>Ninguém</option></select></label>
+                <label>Região principal<input name="region" maxlength="60" value="${escapeHTML(settings.region)}"></label>
+                <label>Idioma<select name="language"><option value="pt-BR" selected>Português (Brasil)</option><option value="en" disabled>Inglês (tradução ainda não disponível)</option></select></label>
+            </section>
+
+            <div class="form-actions"><button class="primary-btn" type="submit">Salvar configurações</button><button class="secondary-btn" type="button" id="reset-settings">Restaurar padrão</button></div>
+        </form>`, true);
+    document.getElementById("settings-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        settings = {
+            ...settings,
+            theme: form.theme.value,
+            fontSize: form.fontSize.value,
+            reduceMotion: form.reduceMotion.checked,
+            visibility: form.visibility.value,
+            messagePermission: form.messagePermission.value,
+            region: form.region.value.trim() || "São Mateus",
+            language: form.language.value,
+            notifications: {
+                likes: form.likes.checked, comments: form.comments.checked,
+                followers: form.followers.checked, messages: form.messages.checked,
+                neighborhood: form.neighborhood.checked
+            }
+        };
+        if (saveStore(STORAGE.settings, settings)) {
+            applySettings();
+            renderFeed();
+            closeModal();
+            notify("Configurações aplicadas e salvas.");
+        }
+    });
+    document.getElementById("reset-settings").addEventListener("click", () => {
+        settings = structuredClone(defaults.settings);
+        saveStore(STORAGE.settings, settings);
+        applySettings();
+        openSettings();
+        notify("Configurações restauradas.");
+    });
+
+
+}
+
+function openFilters() {
+    openModal("Filtros do feed", `
+        <form class="panel-form" id="filters-form">
+            <section class="settings-section">
+                <h3>Mostrar categorias</h3>
+                <div class="check-grid">${CATEGORIES.map(category => `
+                    <label class="check-row">${category}<input type="checkbox" name="category" value="${category}" ${filters.categories.includes(category) ? "checked" : ""}></label>
+                `).join("")}</div>
+            </section>
+            <label>Ordenar publicações<select name="order">
+                <option value="recent" ${filters.order === "recent" ? "selected" : ""}>Mais recentes</option>
+                <option value="oldest" ${filters.order === "oldest" ? "selected" : ""}>Mais antigas</option>
+                <option value="popular" ${filters.order === "popular" ? "selected" : ""}>Mais populares</option>
+            </select></label>
+            <div class="form-actions"><button class="primary-btn" type="submit">Aplicar filtros</button><button class="secondary-btn" type="button" id="clear-filters">Limpar filtros</button></div>
+        </form>`);
+    document.getElementById("filters-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const selected = [...event.currentTarget.querySelectorAll('input[name="category"]:checked')].map(input => input.value);
+        filters = { categories: selected, order: event.currentTarget.order.value };
+        saveStore(STORAGE.filters, filters);
+        closeModal();
+        renderFeed();
+        notify("Filtros aplicados.");
+    });
+    document.getElementById("clear-filters").addEventListener("click", () => {
+        filters = structuredClone(defaults.filters);
+        saveStore(STORAGE.filters, filters);
+        closeModal();
+        renderFeed();
+        notify("Filtros limpos.");
+    });
+}
+
+function openPublish() {
+    openModal("Criar publicação", `
+        <form class="panel-form" id="publish-form">
+            <label>O que está acontecendo no bairro?<textarea name="text" rows="5" maxlength="1200" required placeholder="Conte o que você viu ou vivenciou..."></textarea></label>
+            <div class="location-form-card">
+                <div class="location-form-heading"><strong>Localização da ocorrência</strong><small>Informe o bairro e a rua na Zona Leste de São Paulo.</small></div>
+                <label>Bairro <span class="required-mark">obrigatório</span><input name="neighborhood" list="east-zone-neighborhoods" required autocomplete="off" placeholder="Escolha ou digite o bairro"><datalist id="east-zone-neighborhoods">${["Água Rasa","Aricanduva","Artur Alvim","Belém","Brás","Cangaíba","Carrão","Cidade Líder","Cidade Tiradentes","Ermelino Matarazzo","Guaianases","Itaim Paulista","Itaquera","Jardim Helena","José Bonifácio","Lajeado","Mooca","Pari","Parque do Carmo","Penha","Ponte Rasa","São Lucas","São Mateus","São Miguel Paulista","Sapopemba","Tatuapé","Vila Curuçá","Vila Formosa","Vila Jacuí","Vila Matilde","Vila Prudente"].map(name => `<option value="${name}"></option>`).join("")}</datalist></label>
+                <label>Rua <span class="required-mark">obrigatória</span><input name="street" required autocomplete="street-address" placeholder="Digite o nome da rua"></label>
+                <label>Ponto de referência <span class="optional-mark">opcional</span><input name="reference" maxlength="160" placeholder="Ex.: próximo à estação, escola ou comércio"></label>
+            </div>
+            <label>Categoria<select name="category" required>${CATEGORIES.map(category => `<option value="${category}">${category}</option>`).join("")}</select></label>
+            <div class="image-upload-section">
+                <label>Foto <span class="required-mark">obrigatória</span></label>
+                <label class="photo-upload-button" for="publish-image"><span class="photo-upload-icon">＋</span><span><strong>Adicionar foto</strong><small>JPG, PNG, WEBP ou GIF. Máximo de 8 MB.</small></span><input id="publish-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+                <div class="publish-image-preview" id="publish-image-preview" hidden><img id="publish-image-thumb" alt="Prévia da foto selecionada"><span id="publish-image-name"></span></div>
+            </div>
+            <div class="form-actions"><button class="primary-btn" type="submit">Publicar</button></div>
+        </form>`);
+
+    const form = document.getElementById("publish-form");
+    const imageInput = form.elements.image;
+    imageInput.addEventListener("change", () => {
+        const file = imageInput.files?.[0];
+        const preview = document.getElementById("publish-image-preview");
+        if (!file) { preview.hidden = true; return; }
+        if (file.size > 8 * 1024 * 1024) {
+            imageInput.value = "";
+            preview.hidden = true;
+            notify("A foto precisa ter no máximo 8 MB.");
+            return;
+        }
+        document.getElementById("publish-image-thumb").src = URL.createObjectURL(file);
+        document.getElementById("publish-image-name").textContent = file.name;
+        preview.hidden = false;
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const client = window.olhoSupabase;
+        if (!client) { notify("A conexão com o Supabase não carregou. Atualize a página e tente novamente."); return; }
+
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit.disabled) return;
+        const text = form.elements.text.value.trim();
+        const neighborhood = form.elements.neighborhood.value.trim();
+        const street = form.elements.street.value.trim();
+        const reference = form.elements.reference.value.trim();
+        const category = form.elements.category.value;
+        const file = imageInput.files?.[0];
+        if (!text || !neighborhood || !street || !file) {
+            notify("Preencha o relato, bairro, rua e adicione uma foto.");
+            return;
+        }
+        if (file.size > 8 * 1024 * 1024) { notify("A foto precisa ter no máximo 8 MB."); return; }
+        if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { notify("Use uma foto JPG, PNG, WEBP ou GIF."); return; }
+
+        submit.disabled = true;
+        submit.textContent = "Publicando...";
+        try {
+            const { data: authData, error: authError } = await client.auth.getUser();
+            if (authError) throw authError;
+            const user = authData?.user;
+            if (!user) {
+                notify("Entre na sua conta antes de publicar.");
+                closeModal();
+                openAuth("login");
+                return;
+            }
+            currentUser = user;
+
+            const extension = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+            const imagePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+            const { error: uploadError } = await client.storage.from("post-images").upload(imagePath, file, {
+                cacheControl: "3600", upsert: false, contentType: file.type
+            });
+            if (uploadError) throw new Error(`Não foi possível enviar a foto: ${uploadError.message}`);
+            const { data: publicUrlData } = client.storage.from("post-images").getPublicUrl(imagePath);
+            const imageUrl = publicUrlData?.publicUrl;
+            if (!imageUrl) throw new Error("O Supabase não retornou o endereço da foto.");
+
+            const { error: insertError } = await client.from("posts").insert({
+                user_id: user.id,
+                content: text,
+                bairro: neighborhood,
+                rua: street,
+                ponto_referencia: reference || null,
+                category,
+                image_url: imageUrl
+            });
+            if (insertError) throw insertError;
+
+            filters.categories = [...new Set([...filters.categories, category])];
+            saveStore(STORAGE.filters, filters);
+            closeModal();
+            activeView = "home";
+            try { await loadRemotePosts(false); }
+            catch (refreshError) { console.error("Publicou, mas não atualizou o feed automaticamente:", refreshError); }
+            renderFeed();
+            notify("Publicação enviada para o feed!");
+        } catch (error) {
+            console.error("Erro ao publicar:", error);
+            const message = error?.message || error?.details || "Erro desconhecido";
+            notify(`Não foi possível publicar: ${message}`);
+        } finally {
+            if (submit.isConnected) {
+                submit.disabled = false;
+                submit.textContent = "Publicar";
+            }
+        }
+    });
+}
+
+function openFavorites() {
+    const saved = posts.filter(post => favorites.includes(post.id));
+    const content = saved.length ? `<div class="favorites-list">${saved.map(post => `
+        <article class="favorite-item"><strong>${escapeHTML(post.category)}</strong>
+            <p>${escapeHTML(post.text)}</p>
+            <button class="text-btn" type="button" data-remove-favorite="${post.id}">Remover dos favoritos</button>
+        </article>`).join("")}</div>` : emptyState("Nenhum favorito ainda", "Quando você favoritar uma publicação, ela aparecerá nesta área.", "♡");
+    openModal("Publicações favoritas", content, true);
+}
+
+let activeChatConversation = null;
+let chatRealtimeChannel = null;
+let chatSearchTimer = null;
+
+function chatAvatar(profileRow = {}) {
+    const name = profileRow.display_name || profileRow.username || "Morador";
+    return profileRow.avatar_url
+        ? `<img class="chat-avatar" src="${escapeHTML(profileRow.avatar_url)}" alt="">`
+        : `<span class="chat-avatar chat-avatar-fallback">${escapeHTML(name.slice(0,1).toUpperCase())}</span>`;
+}
+
+function chatStatus(message, kind = "info") {
+    const el = document.getElementById("chat-status");
+    if (el) { el.textContent = message; el.dataset.kind = kind; }
+}
+
+async function openChat() {
+    const client = window.olhoSupabase;
+    if (!client) { openModal("Chat", emptyState("Chat indisponível", "A conexão com o Supabase não foi encontrada."), true); return; }
+    const { data: authData, error: authError } = await client.auth.getUser();
+    currentUser = authData?.user || null;
+    if (authError || !currentUser) {
+        openModal("Chat", `${emptyState("Entre na sua conta", "Para conversar com outros moradores, primeiro entre na sua conta.", "▤")}<button class="primary-btn" type="button" id="chat-login">Entrar</button>`, true);
+        document.getElementById("chat-login")?.addEventListener("click", () => openAuth("login"));
+        return;
+    }
+    activeChatConversation = null;
+    openModal("Chat", `
+        <div class="chat-shell">
+            <div class="chat-search-wrap"><input id="chat-user-search" type="search" placeholder="Buscar moradores pelo nome ou bairro" autocomplete="off" aria-label="Buscar moradores"><div id="chat-search-results" class="chat-search-results" hidden></div></div>
+            <div id="chat-status" class="chat-status" role="status">Carregando conversas...</div>
+            <div id="chat-conversation-list" class="chat-conversation-list"></div>
+        </div>`, true);
+    document.getElementById("chat-user-search").addEventListener("input", event => {
+        clearTimeout(chatSearchTimer);
+        const value = event.target.value.trim();
+        if (value.length < 2) { const results = document.getElementById("chat-search-results"); results.hidden = true; results.innerHTML = ""; return; }
+        chatSearchTimer = setTimeout(() => searchChatUsers(value), 280);
+    });
+    await loadChatConversations();
+}
+
+async function searchChatUsers(term) {
+    const client = window.olhoSupabase;
+    const results = document.getElementById("chat-search-results");
+    if (!results || !currentUser) return;
+    const safe = term.replace(/[,%()]/g, " ").trim();
+    if (safe.length < 2) return;
+    const { data, error } = await client.from("profiles")
+        .select("id,display_name,username,avatar_url")
+        .or(`display_name.ilike.%${safe}%,username.ilike.%${safe}%`)
+        .neq("id", currentUser.id).limit(12);
+    if (error) { results.hidden = false; results.innerHTML = `<p class="chat-empty">Não foi possível buscar moradores. Verifique a leitura pública dos perfis.</p>`; return; }
+    results.innerHTML = (data || []).map(person => `<button type="button" class="chat-person" data-chat-user="${person.id}">${chatAvatar(person)}<span><strong>${escapeHTML(person.display_name || "Morador")}</strong><small>${escapeHTML(person.username || "")}</small></span><span class="chat-start-label">Conversar</span></button>`).join("") || `<p class="chat-empty">Nenhum morador encontrado.</p>`;
+    results.hidden = false;
+}
+
+async function loadChatConversations() {
+    const client = window.olhoSupabase;
+    const list = document.getElementById("chat-conversation-list");
+    if (!list || !currentUser) return;
+    const { data: memberships, error } = await client.from("conversation_participants").select("conversation_id").eq("user_id", currentUser.id);
+    if (error) { chatStatus("Não foi possível carregar as conversas: " + error.message, "error"); return; }
+    const ids = [...new Set((memberships || []).map(row => row.conversation_id))];
+    if (!ids.length) { list.innerHTML = emptyState("Nenhuma conversa ainda", "Busque um morador acima para iniciar uma conversa privada.", "▤"); chatStatus("Suas mensagens privadas aparecerão aqui."); return; }
+    const { data: participants, error: participantError } = await client.from("conversation_participants").select("conversation_id,user_id").in("conversation_id", ids);
+    if (participantError) { chatStatus("Não foi possível listar os participantes: " + participantError.message, "error"); return; }
+    const otherIds = [...new Set((participants || []).filter(row => row.user_id !== currentUser.id).map(row => row.user_id))];
+    const { data: people } = await client.from("profiles").select("id,display_name,username,avatar_url").in("id", otherIds);
+    const peopleMap = Object.fromEntries((people || []).map(person => [person.id, person]));
+    const conversationMap = new Map();
+    (participants || []).forEach(row => {
+        if (row.user_id !== currentUser.id) conversationMap.set(row.conversation_id, peopleMap[row.user_id] || { display_name: "Morador" });
+    });
+    const entries = await Promise.all([...conversationMap.entries()].map(async ([id, person]) => {
+        const { data: latest } = await client.from("messages").select("content,created_at,sender_id").eq("conversation_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        return { id, person, latest };
+    }));
+    entries.sort((a,b) => new Date(b.latest?.created_at || 0) - new Date(a.latest?.created_at || 0));
+    list.innerHTML = entries.map(item => `<button type="button" class="chat-person chat-conversation" data-chat-conversation="${item.id}">${chatAvatar(item.person)}<span><strong>${escapeHTML(item.person.display_name || "Morador")}</strong><small>${escapeHTML(item.latest?.content || "Comece uma conversa")}</small></span><time>${item.latest?.created_at ? new Date(item.latest.created_at).toLocaleDateString("pt-BR") : ""}</time></button>`).join("");
+    chatStatus("Conversas privadas sincronizadas.");
+}
+
+async function startChatWith(userId) {
+    const client = window.olhoSupabase;
+    if (!currentUser || userId === currentUser.id) return;
+    chatStatus("Abrindo conversa...");
+    const { data: conversationId, error } = await client.rpc("create_or_get_direct_conversation", { target_user: userId });
+    if (error) { chatStatus("Não foi possível iniciar a conversa: " + error.message, "error"); return; }
+    await openChatConversation(conversationId);
+}
+
+async function openChatConversation(conversationId) {
+    const client = window.olhoSupabase;
+    activeChatConversation = conversationId;
+    const { data: memberships, error: memberError } = await client.from("conversation_participants").select("user_id").eq("conversation_id", conversationId);
+    if (memberError) { chatStatus("Não foi possível abrir a conversa: " + memberError.message, "error"); return; }
+    const otherId = (memberships || []).find(row => row.user_id !== currentUser.id)?.user_id;
+    const { data: other } = await client.from("profiles").select("id,display_name,username,avatar_url").eq("id", otherId).maybeSingle();
+    const { data: messages, error } = await client.from("messages").select("id,sender_id,content,created_at").eq("conversation_id", conversationId).order("created_at", { ascending: true }).limit(200);
+    if (error) { chatStatus("Não foi possível carregar as mensagens: " + error.message, "error"); return; }
+    const modalTitleText = document.getElementById("modal-title");
+    if (modalTitleText) modalTitleText.textContent = other?.display_name || "Conversa";
+    modalContent.innerHTML = `<div class="chat-thread"><button type="button" class="chat-back" id="chat-back">← Todas as conversas</button><div class="chat-thread-person">${chatAvatar(other || {})}<strong>${escapeHTML(other?.display_name || "Morador")}</strong></div><div class="chat-messages" id="chat-messages">${(messages || []).map(renderChatMessage).join("") || `<p class="chat-empty">Esta conversa começou agora. Envie a primeira mensagem!</p>`}</div><form class="chat-send-form" id="chat-send-form"><input name="content" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" required><button class="primary-btn" type="submit">Enviar</button></form></div>`;
+    const messageBox = document.getElementById("chat-messages");
+    messageBox.scrollTop = messageBox.scrollHeight;
+    if (chatRealtimeChannel) { client.removeChannel(chatRealtimeChannel); chatRealtimeChannel = null; }
+    chatRealtimeChannel = client.channel("olho-chat-" + conversationId)
+        .on("postgres_changes", {
+            event: "INSERT",
+            schema: "public",
+            table: "messages",
+            filter: `conversation_id=eq.${conversationId}`
+        }, payload => {
+            const box = document.getElementById("chat-messages");
+            if (!box || box.querySelector(`[data-message-id="${payload.new.id}"]`)) return;
+            box.insertAdjacentHTML("beforeend", renderChatMessage(payload.new));
+            box.scrollTop = box.scrollHeight;
+        })
+        .subscribe(status => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                notify("A conversa abriu, mas a atualização em tempo real falhou. Recarregue a página.");
+            }
+        });
+}
+
+function renderChatMessage(message) {
+    const mine = message.sender_id === currentUser?.id;
+    return `<div class="chat-bubble ${mine ? "mine" : "theirs"}" data-message-id="${message.id}"><p>${escapeHTML(message.content)}</p><time>${new Date(message.created_at).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}</time></div>`;
+}
+
+async function sendChatMessage(form) {
+    const client = window.olhoSupabase;
+    const input = form.elements.content;
+    const content = input.value.trim();
+    if (!content || !activeChatConversation || !currentUser || !client) return;
+
+    const submit = form.querySelector("button[type=submit]");
+    if (submit) submit.disabled = true;
+
+    try {
+        const { error } = await client.from("messages").insert({
+            conversation_id: activeChatConversation,
+            sender_id: currentUser.id,
+            content
+        });
+
+        if (error) throw error;
+        input.value = "";
+        input.focus();
+    } catch (error) {
+        notify("Não foi possível enviar a mensagem: " + (error?.message || "erro desconhecido"));
+    } finally {
+        if (submit) submit.disabled = false;
+    }
+}
+
+
+function fileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Falha ao ler imagem."));
+        reader.readAsDataURL(file);
+    });
+}
+
+function cropProfilePhoto(dataUrl, zoom = 1, horizontal = 50, vertical = 50) {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+            const canvas = document.createElement("canvas");
+            const size = 512; canvas.width = size; canvas.height = size;
+            const context = canvas.getContext("2d");
+            const base = Math.max(size / image.width, size / image.height);
+            const scale = base * zoom;
+            const width = image.width * scale, height = image.height * scale;
+            const overflowX = Math.max(0, width - size), overflowY = Math.max(0, height - size);
+            const x = -(overflowX * horizontal / 100), y = -(overflowY * vertical / 100);
+            context.drawImage(image, x, y, width, height);
+            resolve(canvas.toDataURL("image/jpeg", .88));
+        };
+        image.onerror = () => reject(new Error("Imagem inválida."));
+        image.src = dataUrl;
+    });
+}
+
+function showHome() {
+    activeView = "home";
+    closeModal();
+    if (searchInput) searchInput.value = "";
+    renderFeed();
+    window.scrollTo({ top: 0, behavior: settings.reduceMotion ? "auto" : "smooth" });
+    notify("Você está no Início.");
+}
+
+document.querySelectorAll(".bottom-island [data-action]").forEach(button => {
+    button.addEventListener("click", () => {
+        const action = button.dataset.action;
+        if (action === "profile") openProfile();
+        if (action === "settings") openSettings();
+        if (action === "filters") openFilters();
+        if (action === "publish") openPublish();
+        if (action === "home") showHome();
+        if (action === "favorites") openFavorites();
+        if (action === "chat") openChat();
+    });
+});
+
+modalContent.addEventListener("submit", event => {
+    if (event.target.id === "chat-send-form") { event.preventDefault(); sendChatMessage(event.target); }
+});
+
+document.getElementById("close-modal").addEventListener("click", closeModal);
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+});
+
+feed.addEventListener("click", async event => {
+    const profileButton = event.target.closest("[data-open-profile]");
+    if (profileButton) { if (profileButton.dataset.openProfile) openPublicProfile(profileButton.dataset.openProfile); return; }
+    const likeButton = event.target.closest("[data-like]");
+    if (likeButton) {
+        const id = likeButton.dataset.like, post = posts.find(item => item.id === id);
+        if (!post) return;
+        const liked = reactions.liked.includes(id);
+        reactions.liked = liked ? reactions.liked.filter(item => item !== id) : [...reactions.liked, id];
+        post.likes = Math.max(0, (post.likes || 0) + (liked ? -1 : 1));
+        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts); renderFeed(); return;
+    }
+    const repostButton = event.target.closest("[data-repost]");
+    if (repostButton) {
+        const id = repostButton.dataset.repost, post = posts.find(item => item.id === id);
+        if (!post) return;
+        if (reactions.reposted.includes(id)) { notify("Você já republicou esta publicação."); return; }
+        reactions.reposted.push(id); post.reposts = (post.reposts || 0) + 1;
+        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts); renderFeed(); notify("Publicação republicada no seu feed."); return;
+    }
+    const favoriteButton = event.target.closest("[data-favorite]");
+    if (favoriteButton) {
+        const id = favoriteButton.dataset.favorite;
+        favorites = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
+        saveStore(STORAGE.favorites, favorites);
+        renderFeed();
+        return;
+    }
+
+    const deleteButton = event.target.closest("[data-delete-post]");
+    if (deleteButton) {
+        const id = deleteButton.dataset.deletePost;
+        if (!window.confirm("Tem certeza de que deseja apagar esta publicação?")) return;
+        const targetPost = posts.find(post => post.id === id);
+        if (targetPost?.userId) {
+            const { error } = await window.olhoSupabase.from("posts").delete().eq("id", id).eq("user_id", currentUser?.id);
+            if (error) { notify("Não foi possível apagar a publicação: " + error.message); return; }
+        }
+        posts = posts.filter(post => post.id !== id);
+        favorites = favorites.filter(item => item !== id);
+        reactions.liked = reactions.liked.filter(item => item !== id);
+        reactions.reposted = reactions.reposted.filter(item => item !== id);
+        saveStore(STORAGE.reactions, reactions);
+        saveStore(STORAGE.posts, posts);
+        saveStore(STORAGE.favorites, favorites);
+        renderFeed();
+        notify("Publicação apagada.");
+        return;
+    }
+
+    const followButton = event.target.closest("[data-follow]");
+    if (followButton) {
+        const target = followButton.dataset.follow;
+        if (currentUser && target.includes("-")) { await toggleRemoteFollow(target); renderFeed(); return; }
+        reactions.following = reactions.following.includes(target) ? reactions.following.filter(item => item !== target) : [...reactions.following, target];
+        saveStore(STORAGE.reactions, reactions); renderFeed(); return;
+    }
+    const commentLike = event.target.closest("[data-comment-like]");
+    if (commentLike) {
+        const post = posts.find(item => item.id === commentLike.dataset.commentLike);
+        const comment = post?.comments?.find(item => item.id === commentLike.dataset.commentId);
+        if (!comment || !currentUser) { notify("Entre na sua conta para curtir comentários."); return; }
+        const alreadyLiked = (comment.likedBy || []).includes(currentUser.id);
+        const client = window.olhoSupabase;
+        const result = alreadyLiked
+            ? await client.from("comment_likes").delete().eq("comment_id", comment.id).eq("user_id", currentUser.id)
+            : await client.from("comment_likes").insert({ comment_id: comment.id, user_id: currentUser.id });
+        if (result.error && result.error.code !== "23505") { notify("Não foi possível curtir: " + result.error.message); return; }
+        openCommentPosts.add(post.id); await loadRemotePosts(false); return;
+    }
+
+    const toggleComments = event.target.closest("[data-toggle-comments]");
+    if (toggleComments) {
+        const postId = toggleComments.dataset.toggleComments;
+        // Mantém apenas um painel aberto e renderiza-o fora do fluxo da publicação.
+        openCommentPosts.clear();
+        openCommentPosts.add(postId);
+        renderFeed();
+        const area = feed.querySelector(`[data-comments-area="${postId}"]`);
+        if (area) area.querySelector("input")?.focus({ preventScroll: true });
+        return;
+    }
+    const closeComments = event.target.closest("[data-close-comments]");
+    if (closeComments) {
+        const area = feed.querySelector(`[data-comments-area="${closeComments.dataset.closeComments}"]`);
+        if (area) area.hidden = true;
+        openCommentPosts.delete(closeComments.dataset.closeComments);
+        return;
+    }
+});
+
+feed.addEventListener("submit", async event => {
+    const form = event.target.closest("[data-comment-form]");
+    if (!form) return;
+    event.preventDefault();
+    const text = form.comment.value.trim();
+    if (!text) return;
+    const post = posts.find(item => item.id === form.dataset.commentForm);
+    if (!post) return;
+    const client = window.olhoSupabase;
+    const { data: authData } = await client.auth.getUser();
+    currentUser = authData?.user || null;
+    if (!currentUser) { openAuth("login"); return; }
+    const { error } = await client.from("post_comments").insert({ post_id: post.id, user_id: currentUser.id, content: text });
+    if (error) { notify("Não foi possível enviar o comentário: " + error.message); return; }
+    openCommentPosts.add(post.id);
+    await loadRemotePosts(false);
+    notify("Comentário publicado para todos!");
+});
+
+modalContent.addEventListener("click", event => {
+    const publicFollow = event.target.closest("[data-public-follow]");
+    if (publicFollow) { toggleRemoteFollow(publicFollow.dataset.publicFollow); return; }
+    const publicMessage = event.target.closest("[data-public-message]");
+    if (publicMessage) { openPrivateMessage(publicMessage.dataset.publicMessage); return; }
+    const chatUser = event.target.closest("[data-chat-user]");
+    if (chatUser) { startChatWith(chatUser.dataset.chatUser); return; }
+    const chatConversation = event.target.closest("[data-chat-conversation]");
+    if (chatConversation) { openChatConversation(chatConversation.dataset.chatConversation); return; }
+    if (event.target.closest("#chat-back")) { if (chatRealtimeChannel) { window.olhoSupabase.removeChannel(chatRealtimeChannel); chatRealtimeChannel = null; } openChat(); return; }
+    const tab = event.target.closest("[data-profile-tab]");
+    if (tab) { openProfile(tab.dataset.profileTab); return; }
+    const edit = event.target.closest("[data-edit-post]");
+    if (edit) { openEditPost(edit.dataset.editPost); return; }
+    const unrepost = event.target.closest("[data-unrepost]");
+    if (unrepost) {
+        const id = unrepost.dataset.unrepost;
+        reactions.reposted = reactions.reposted.filter(item => item !== id);
+        const post = posts.find(item => item.id === id);
+        if (post) post.reposts = Math.max(0, (post.reposts || 0) - 1);
+        saveStore(STORAGE.reactions, reactions); saveStore(STORAGE.posts, posts);
+        renderFeed(); openProfile("reposts"); notify("Republicação removida do seu perfil."); return;
+    }
+    const editComment = event.target.closest("[data-edit-comment]");
+    if (editComment) { openEditComment(editComment.dataset.editComment, editComment.dataset.commentId); return; }
+    const deleteComment = event.target.closest("[data-delete-comment]");
+    if (deleteComment) {
+        const post = posts.find(item => item.id === deleteComment.dataset.deleteComment);
+        if (!post || !window.confirm("Apagar este comentário?")) return;
+        post.comments = (post.comments || []).filter(comment => comment.id !== deleteComment.dataset.commentId);
+        saveStore(STORAGE.posts, posts); renderFeed(); openProfile("comments"); notify("Comentário apagado."); return;
+    }
+    const deleteOwn = event.target.closest("[data-profile-delete]");
+    if (deleteOwn) {
+        const id = deleteOwn.dataset.profileDelete;
+        if (!window.confirm("Apagar esta publicação permanentemente deste navegador?")) return;
+        posts = posts.filter(post => post.id !== id); favorites = favorites.filter(item => item !== id);
+        reactions.liked = reactions.liked.filter(item => item !== id); reactions.reposted = reactions.reposted.filter(item => item !== id);
+        saveStore(STORAGE.posts, posts); saveStore(STORAGE.favorites, favorites); saveStore(STORAGE.reactions, reactions);
+        renderFeed(); openProfile("posts"); notify("Publicação apagada."); return;
+    }
+    const button = event.target.closest("[data-remove-favorite]");
+    if (!button) return;
+    favorites = favorites.filter(id => id !== button.dataset.removeFavorite);
+    saveStore(STORAGE.favorites, favorites); openFavorites(); renderFeed();
+});
+
+searchInput.addEventListener("input", renderFeed);
+
+document.querySelector(".logo").addEventListener("click", event => {
+    event.preventDefault();
+    showHome();
+});
+
+document.getElementById("signup-nav-button").addEventListener("click", () => openAuth("signup"));
+document.getElementById("login-nav-button").addEventListener("click", () => openAuth("login"));
+
+document.getElementById("about-us-button").addEventListener("click", () => {
+    openModal("Sobre nós", `<div class="about-copy">
+        <p class="about-lead"><strong>O Olho no Bairro</strong> é um projeto comunitário criado para aproximar quem vive, circula e participa do dia a dia da Zona Leste de São Paulo. A ideia parte de algo muito simples: os moradores são testemunhas do que acontece nas ruas e também são parte essencial da construção de uma comunidade mais informada.</p>
+
+        <h3>Como nasceu o projeto?</h3>
+        <p>Muitas informações importantes surgem primeiro na rotina de quem mora no bairro: uma via com problemas, uma mudança no trânsito, uma situação que merece atenção, um evento comunitário ou uma iniciativa que vale a pena divulgar. Porém, esses relatos costumam ficar espalhados em conversas, grupos e redes diferentes. Com isso, nem sempre chegam às pessoas que poderiam se beneficiar da informação.</p>
+        <p>O Olho no Bairro nasceu para reunir essas vozes em um só espaço. O projeto propõe uma plataforma de comunicação local, com uma experiência familiar de rede social, mas com o olhar voltado para o território e para os assuntos que fazem parte da vida cotidiana.</p>
+
+        <h3>Por que olhar para a Zona Leste?</h3>
+        <p>A Zona Leste é formada por bairros com histórias, identidades, necessidades e iniciativas próprias. São Mateus é o ponto de partida e uma referência importante para o desenvolvimento da proposta. A intenção é valorizar o conhecimento de quem vive na região e permitir que as informações circulem entre os bairros, respeitando as particularidades de cada comunidade.</p>
+        <p>Conhecer o que acontece perto de casa ajuda as pessoas a se orientarem melhor, encontrarem serviços, acompanharem acontecimentos e perceberem que problemas e soluções locais também merecem espaço e visibilidade.</p>
+
+        <h3>Nosso objetivo</h3>
+        <p>O principal objetivo é fortalecer a comunicação entre moradores, facilitar o compartilhamento de informações úteis e dar visibilidade tanto aos desafios quanto às boas iniciativas da região. Queremos que o site seja um ponto de encontro digital para quem deseja informar, acompanhar, participar e contribuir.</p>
+        <p>Entre os assuntos que podem aparecer estão trânsito e mobilidade, infraestrutura, conservação de ruas e espaços públicos, segurança comunitária, serviços, comércio local, eventos, cultura, clima, projetos sociais e acontecimentos positivos do bairro.</p>
+
+        <h3>Como funciona?</h3>
+        <p>As pessoas podem criar publicações descrevendo o que presenciaram ou desejam compartilhar. Para ajudar a situar cada informação, a publicação identifica o bairro e a rua, além de permitir um ponto de referência complementar. Também é possível adicionar uma imagem para contextualizar o relato.</p>
+        <p>Quem acompanha o feed pode curtir, comentar, salvar e republicar conteúdos. O perfil reúne as publicações e atividades de cada pessoa, enquanto as ferramentas de busca e filtros ajudam a encontrar assuntos e informações de interesse.</p>
+
+        <h3>Uma comunidade que participa</h3>
+        <p>O valor do Olho no Bairro está na participação responsável. Uma informação clara, contextualizada e respeitosa pode ajudar outras pessoas a compreender uma situação e acompanhar o que acontece na região. Por isso, é importante evitar boatos, expor dados pessoais ou publicar acusações sem comprovação. Sempre que possível, relatos devem distinguir fatos observados de opiniões ou informações ainda não confirmadas.</p>
+
+        <h3>Nosso compromisso e nossos limites</h3>
+        <p>O Olho no Bairro é um espaço comunitário de troca de informações. Ele não substitui órgãos públicos, canais oficiais de atendimento, serviços de emergência ou os procedimentos adequados para denúncias. Em situações urgentes, os moradores devem procurar diretamente os serviços responsáveis.</p>
+        <p>O projeto também busca respeitar a diversidade de opiniões e experiências da região. A proposta é incentivar conversas construtivas, preservar a dignidade das pessoas e manter o foco no interesse coletivo.</p>
+
+        <h3>O que queremos construir</h3>
+        <p>Queremos contribuir para uma Zona Leste mais conectada, na qual as pessoas encontrem informações locais com facilidade, conheçam iniciativas próximas e tenham mais oportunidades de participar da vida comunitária. Cada publicação pode acrescentar uma pequena parte ao retrato coletivo do bairro.</p>
+        <p class="about-signature"><strong>Olho no Bairro: a informação acontece onde a vida acontece.</strong></p>
+    </div>`, false);
+});
+
+applySettings();
+renderFeed();
+initializeRemotePosts();
+if (window.olhoSupabase) {
+    window.olhoSupabase.auth.onAuthStateChange((event, session) => {
+        currentUser = session?.user || null;
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+            Promise.resolve().then(() => loadRemotePosts(false));
+        }
+    });
+}
+
+</script>
+</body>
+</html>
