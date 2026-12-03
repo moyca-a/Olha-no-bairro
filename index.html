@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2B2B2B">
     <title>Olho no Bairro | São Mateus</title>
-    <link rel="stylesheet" href="style.css?v=social-sync-20261202">
+    <link rel="stylesheet" href="style.css?v=feed-polido-20261203">
     <style>
       .profile-link{display:inline-flex;align-items:center;gap:9px;color:inherit;text-decoration:none;cursor:pointer;border:0;background:none;padding:0;text-align:left;font:inherit}
       .profile-link:hover strong,.profile-link:hover span{text-decoration:underline;text-decoration-color:#9b4dca;text-underline-offset:3px}
@@ -245,7 +245,7 @@ function renderFeed() {
         const isFavorite = favorites.includes(post.id);
         const liked = reactions.liked.includes(post.id);
         const reposted = reactions.reposted.includes(post.id);
-        const image = post.image ? `<img class="post-image" src="${post.image}" alt="Imagem da publicação">` : "";
+        const image = post.image ? `<img class="post-image" src="${post.image}" alt="Imagem da publicação" loading="lazy" decoding="async">` : "";
         const location = `<div class="post-location"><span>⌖ ${escapeHTML(post.neighborhood || "Bairro não informado")}</span><span>Rua: ${escapeHTML(post.street || "Não informada")}</span>${post.reference ? `<span>Referência: ${escapeHTML(post.reference)}</span>` : ""}</div>`;
         const date = new Date(post.createdAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
         const postAuthorName = post.author || profile.name;
@@ -259,12 +259,12 @@ function renderFeed() {
             <div class="post-meta"><div class="post-author"><button class="profile-link" type="button" data-open-profile="${escapeHTML(post.userId || "")}">${postAvatar}<span><strong>${escapeHTML(postAuthorName)}</strong><span>${escapeHTML(postAuthorUsername || settings.region)}</span></span></button></div>${followControl}<span class="post-category">${escapeHTML(post.category)}</span></div>
             <p class="post-text">${escapeHTML(post.text)}</p>${image}${location}
             <div class="post-stats"><span>${post.likes || 0} curtida(s)</span><span>${post.reposts || 0} republicação(ões)</span><span>${(post.comments || []).length} comentário(s)</span></div>
-            <div class="post-footer post-actions"><time>${date}</time>
-                <button class="post-action-btn ${liked ? "is-liked" : ""}" data-like="${post.id}" type="button">${liked ? "♥ Curtido" : "♡ Curtir"}</button>
-                <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button">${reposted ? "↻ Republicado" : "↻ Republicar"}</button>
-                <button class="favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button">${isFavorite ? "♥ Salvo" : "♡ Favoritar"}</button>
-                <button class="text-btn" type="button" data-toggle-comments="${post.id}">Comentários (${(post.comments || []).length})</button>
-                ${isOwnPost ? `<button class="text-btn danger-btn" type="button" data-delete-post="${post.id}">Apagar</button>` : ""}
+            <div class="post-footer post-actions"><time class="post-action-date">${date}</time>
+                <button class="post-action-btn ${liked ? "is-liked" : ""}" data-like="${post.id}" type="button" aria-label="${liked ? "Descurtir publicação" : "Curtir publicação"}"><span class="action-icon" aria-hidden="true">${liked ? "♥" : "♡"}</span><span class="action-label">${liked ? "Curtido" : "Curtir"}</span></button>
+                <button class="post-action-btn ${reposted ? "is-reposted" : ""}" data-repost="${post.id}" type="button" aria-label="Republicar"><span class="action-icon" aria-hidden="true">⟳</span><span class="action-label">${reposted ? "Republicado" : "Republicar"}</span></button>
+                <button class="post-action-btn favorite-toggle ${isFavorite ? "is-favorite" : ""}" data-favorite="${post.id}" type="button" aria-label="${isFavorite ? "Remover dos favoritos" : "Salvar nos favoritos"}"><span class="action-icon" aria-hidden="true">${isFavorite ? "★" : "☆"}</span><span class="action-label">${isFavorite ? "Salvo" : "Salvar"}</span></button>
+                <button class="post-action-btn comments-action" type="button" data-toggle-comments="${post.id}" aria-label="Abrir comentários"><span class="action-icon" aria-hidden="true">▢</span><span class="action-label">Comentar <span class="action-count">${(post.comments || []).length}</span></span></button>
+                ${isOwnPost ? `<button class="post-action-btn delete-action" type="button" data-delete-post="${post.id}" aria-label="Apagar publicação"><span class="action-icon" aria-hidden="true">⌫</span><span class="action-label">Apagar</span></button>` : ""}
             </div>
             <section class="comments-area" data-comments-area="${post.id}" aria-label="Comentários da publicação" ${openCommentPosts.has(post.id) ? "" : "hidden"}>
                 <div class="comments-heading"><strong>Comentários</strong><button class="text-btn" type="button" data-close-comments="${post.id}" aria-label="Fechar comentários">Fechar ×</button></div>
@@ -567,12 +567,26 @@ async function loadRemotePosts(showErrors = true) {
             const { data } = await client.from("comment_likes").select("comment_id,user_id").in("comment_id", commentIds);
             commentLikes = data || [];
         }
+        const likesByPost = new Map();
+        const repostsByPost = new Map();
+        const commentsByPost = new Map();
+        const likesByComment = new Map();
+        for (const row of likesResult.data || []) likesByPost.set(row.post_id, (likesByPost.get(row.post_id) || 0) + 1);
+        for (const row of repostsResult.data || []) repostsByPost.set(row.post_id, (repostsByPost.get(row.post_id) || 0) + 1);
+        for (const row of commentRows) {
+            if (!commentsByPost.has(row.post_id)) commentsByPost.set(row.post_id, []);
+            commentsByPost.get(row.post_id).push(row);
+        }
+        for (const like of commentLikes) {
+            if (!likesByComment.has(like.comment_id)) likesByComment.set(like.comment_id, []);
+            likesByComment.get(like.comment_id).push(like.user_id);
+        }
         for (const post of mapped) {
-            post.likes = (likesResult.data || []).filter(row => row.post_id === post.id).length;
-            post.reposts = (repostsResult.data || []).filter(row => row.post_id === post.id).length;
-            post.comments = commentRows.filter(row => row.post_id === post.id).map(row => {
+            post.likes = likesByPost.get(post.id) || 0;
+            post.reposts = repostsByPost.get(post.id) || 0;
+            post.comments = (commentsByPost.get(post.id) || []).map(row => {
                 const person = commentProfiles[row.user_id] || {};
-                const likedBy = commentLikes.filter(like => like.comment_id === row.id).map(like => like.user_id);
+                const likedBy = likesByComment.get(row.id) || [];
                 return { id: row.id, userId: row.user_id, author: person.display_name || "Morador", authorUsername: person.username || "", authorAvatar: person.avatar_url || "", text: row.content, createdAt: new Date(row.created_at).getTime(), likes: likedBy.length, likedBy };
             });
         }
@@ -602,16 +616,28 @@ async function ensureOwnRemoteProfile() {
     if (error) console.warn("Não foi possível criar o perfil inicial:", error);
 }
 
+let remotePostsRefreshTimer = null;
+let remotePostsRefreshRunning = false;
+function scheduleRemotePostsRefresh() {
+    clearTimeout(remotePostsRefreshTimer);
+    remotePostsRefreshTimer = setTimeout(async () => {
+        if (remotePostsRefreshRunning) return;
+        remotePostsRefreshRunning = true;
+        try { await loadRemotePosts(false); }
+        finally { remotePostsRefreshRunning = false; }
+    }, 220);
+}
+
 function watchRemotePosts() {
     const client = window.olhoSupabase;
     if (!client || postsChannel) return;
     postsChannel = client.channel("olho-social-live")
-        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => loadRemotePosts(false))
-        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => loadRemotePosts(false))
-        .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, () => loadRemotePosts(false))
-        .on("postgres_changes", { event: "*", schema: "public", table: "post_likes" }, () => loadRemotePosts(false))
-        .on("postgres_changes", { event: "*", schema: "public", table: "post_reposts" }, () => loadRemotePosts(false))
-        .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, () => loadRemotePosts(false))
+        .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, scheduleRemotePostsRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, scheduleRemotePostsRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_comments" }, scheduleRemotePostsRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_likes" }, scheduleRemotePostsRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "post_reposts" }, scheduleRemotePostsRefresh)
+        .on("postgres_changes", { event: "*", schema: "public", table: "comment_likes" }, scheduleRemotePostsRefresh)
         .on("postgres_changes", { event: "*", schema: "public", table: "user_follows" }, () => {
             loadRemotePosts(false);
             const publicProfileId = modalContent.querySelector("[data-public-follow]")?.dataset.publicFollow;

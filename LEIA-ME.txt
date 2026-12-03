@@ -1,0 +1,13 @@
+OLHO NO BAIRRO - AJUSTE DO FEED
+
+Arquivos incluídos:
+- index-olho-no-bairro-feed-polido.html: HTML atualizado.
+- style-olho-no-bairro-feed-polido.css: CSS atualizado.
+
+IMPORTANTE:
+1. Renomeie o HTML para index.html ao substituir o arquivo do projeto.
+2. Renomeie o CSS para style.css ao substituir o arquivo do projeto.
+3. Mantenha supabase-config.js e os demais arquivos atuais.
+4. O HTML continua carregando supabase-config.js e style.css pelos nomes originais.
+
+O ajuste mantém o layout responsivo, padroniza imagens do feed em 16:9, reorganiza as ações para não se sobreporem no celular, carrega imagens de forma preguiçosa e reduz recargas repetidas causadas por eventos realtime em sequência.

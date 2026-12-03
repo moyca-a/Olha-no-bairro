@@ -2420,142 +2420,87 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 
 
-
 /* =========================================================
-   DESKTOP 03/12: melhor aproveitamento de telas grandes
-   Isolado em min-width para preservar integralmente o mobile.
+   FEED POLIDO: imagens uniformes, ações claras e mobile sem sobreposição
    ========================================================= */
-@media (min-width: 900px) {
-    html, body {
-        min-height: 100%;
-        width: 100%;
-    }
-
-    .topbar {
-        width: 100%;
-        min-height: 82px;
-        padding-inline: clamp(32px, 4vw, 76px);
-    }
-
-    main {
-        width: min(1480px, calc(100% - clamp(64px, 8vw, 160px)));
-        max-width: none;
-        align-items: stretch;
-        margin: clamp(28px, 4vh, 54px) auto 170px;
-        gap: 0;
-    }
-
-    .search-wrap {
-        width: min(920px, 100%);
-        align-self: center;
-        height: 68px;
-    }
-
-    .feed-space {
-        width: 100%;
-        max-width: none;
-        min-height: max(560px, calc(100vh - 300px));
-        height: auto;
-        margin-top: 26px;
-        padding: clamp(20px, 2vw, 32px);
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-content: start;
-        align-items: start;
-        gap: 22px;
-    }
-
-    .feed-space:empty {
-        display: block;
-        padding: 0;
-    }
-
-    .feed-space > .empty-state {
-        grid-column: 1 / -1;
-        min-height: max(500px, calc(100vh - 360px));
-    }
-
-    .post-card {
-        width: 100%;
-        min-width: 0;
-        padding: clamp(20px, 1.7vw, 28px);
-        border-radius: 17px;
-    }
-
-    .post-image {
-        max-height: 420px;
-    }
-
-    .bottom-island {
-        width: min(980px, calc(100% - 100px));
-        height: 92px;
-        bottom: 24px;
-    }
-
-    .island-inner {
-        padding-inline: clamp(36px, 5vw, 76px);
-    }
-
-    .island-group {
-        gap: clamp(18px, 2.4vw, 34px);
-    }
-
-    .island-btn {
-        width: 66px;
-        height: 66px;
-    }
-
-    .island-btn svg {
-        width: 40px;
-        height: 40px;
-    }
-
-    .island-btn.add {
-        width: 78px;
-        height: 78px;
-    }
-
-    .modal-backdrop.side-panel-mode .modal-card {
-        width: min(520px, 34vw);
-    }
-
-    .modal-backdrop.center-modal-mode .modal-card {
-        width: min(680px, 58vw);
-    }
+.post-card { min-width: 0; overflow: hidden; }
+.post-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: 460px;
+    margin: 14px 0;
+    object-fit: cover;
+    object-position: center;
+    border: 1px solid #28232D;
+    border-radius: 12px;
+    background: #08080A;
 }
-
-/* Monitores ultrawide: evita que os cards fiquem largos demais. */
-@media (min-width: 1600px) {
-    main {
-        width: min(1600px, calc(100% - 180px));
-    }
-
-    .feed-space {
-        gap: 26px;
-        padding: 32px;
-    }
+.post-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 7px;
+    padding-top: 12px;
 }
-
-/* Tablets e janelas menores mantêm o comportamento anterior. */
-
-
-/* =========================================================
-   DESKTOP: padronização das fotos das publicações
-   Todas as imagens publicadas usam a mesma proporção e corte.
-   Regras restritas ao desktop para preservar o mobile.
-   ========================================================= */
-@media (min-width: 900px) {
-    .post-card .post-image,
-    .my-post-item .my-post-image,
-    .public-profile-post img {
-        display: block;
-        width: 100%;
-        height: clamp(260px, 25vw, 380px);
-        max-height: none;
-        aspect-ratio: 16 / 9;
-        object-fit: cover;
-        object-position: center center;
-        border-radius: 12px;
-        background: #08080A;
-    }
+.post-actions .post-action-date {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+    color: #938B9B;
+    font-size: 10px;
+}
+.post-actions .post-action-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 7px;
+    border: 1px solid #302638;
+    border-radius: 10px;
+    background: #121015;
+    color: #D8D1DF;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.post-actions .post-action-btn:hover { background: #1B1421; border-color: #604078; }
+.post-actions .action-icon { flex: 0 0 auto; font-size: 17px; line-height: 1; }
+.post-actions .action-label { min-width: 0; text-align: center; }
+.post-actions .action-count { color: #AFA5B8; }
+.post-actions .post-action-btn.is-liked { color: #FF7895; border-color: #673044; background: #211219; }
+.post-actions .post-action-btn.is-reposted { color: #F6A14C; border-color: #67421F; background: #20170F; }
+.post-actions .post-action-btn.is-favorite { color: #F6A14C; border-color: #67421F; }
+.post-actions .delete-action { color: #F18B8B !important; }
+.post-stats { gap: 12px 18px; line-height: 1.5; }
+.post-stats span { white-space: nowrap; }
+.comments-area { min-width: 0; overflow: hidden; }
+.comments-list { min-width: 0; }
+.comment-item { min-width: 0; overflow-wrap: anywhere; }
+.comment-form { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.comment-form input { min-width: 0; flex: 1 1 auto; }
+.comment-form button { flex: 0 0 auto; }
+@media (max-width: 600px) {
+    .post-card { padding: 12px; }
+    .post-image { aspect-ratio: 16 / 9; max-height: none; margin: 11px 0; border-radius: 10px; }
+    .post-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .post-actions .post-action-btn { flex-direction: column; gap: 4px; min-height: 54px; padding: 7px 3px; font-size: 9px; }
+    .post-actions .action-icon { font-size: 19px; }
+    .post-actions .action-label { width: 100%; overflow-wrap: anywhere; }
+    .post-actions .post-action-date { font-size: 9px; }
+    .post-stats { gap: 5px 10px; font-size: 10px; }
+    .comment-form { gap: 6px; }
+    .comment-form input { width: 1%; }
+}
+@media (max-width: 380px) {
+    .post-card { padding: 10px; }
+    .post-actions { gap: 4px; }
+    .post-actions .post-action-btn { min-height: 51px; font-size: 8px; }
+    .post-actions .action-icon { font-size: 18px; }
 }
