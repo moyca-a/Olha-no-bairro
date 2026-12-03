@@ -2585,3 +2585,102 @@ html.reduce-motion .post-card { animation: none !important; }
   .post-card { animation: none !important; }
   .modal-card, .modal-backdrop { transition-duration: .01ms !important; }
 }
+
+/* AJUSTE 04/12: chat em blocos independentes + navbar lateral somente no desktop */
+@media (min-width: 900px) {
+  /* Reserva espaço para a navegação lateral sem comprimir o feed */
+  main {
+    width: min(1600px, calc(100% - 175px));
+    margin: 26px 24px 0 125px;
+  }
+
+  .bottom-island {
+    width: 82px;
+    height: auto;
+    min-height: 430px;
+    top: 50%;
+    bottom: auto;
+    left: 22px;
+    padding: 5px;
+    border-radius: 28px;
+    transform: translateY(-50%);
+  }
+
+  .island-inner {
+    height: auto;
+    min-height: 420px;
+    padding: 20px 0;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    border-radius: 24px;
+  }
+
+  .island-group {
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+  }
+
+  .island-group-left,
+  .island-group-right { margin: 0; }
+
+  .island-center {
+    position: static;
+    transform: none;
+    order: 0;
+  }
+
+  .island-btn { flex: 0 0 48px; }
+
+  /* Cada mensagem é um filho direto e independente da lista */
+  .modal-backdrop.chat-page-mode .chat-messages {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 22px;
+  }
+
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble {
+    display: flex;
+    position: static;
+    flex: 0 0 auto;
+    float: none;
+    clear: both;
+    width: fit-content;
+    min-width: 72px;
+    max-width: min(72%, 720px);
+    margin: 0;
+    transform: none;
+    white-space: normal;
+  }
+
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble.mine {
+    align-self: flex-end;
+  }
+
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble.theirs {
+    align-self: flex-start;
+  }
+
+  .modal-backdrop.chat-page-mode .chat-bessages > .chat-bubble p,
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble p {
+    display: block;
+    width: 100%;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
+
+/* O layout original da barra inferior permanece intacto em tablets e celulares. */
+@media (max-width: 899px) {
+  .bottom-island {
+    top: auto;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+  }
+}

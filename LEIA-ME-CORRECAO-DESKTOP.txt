@@ -1,0 +1,16 @@
+OLHO NO BAIRRO — CORREÇÃO DO CHAT E NAVBAR DESKTOP
+
+Arquivos incluídos: index.html e style.css.
+
+Instalação:
+1. Faça backup dos arquivos atuais.
+2. Substitua index.html e style.css no repositório GitHub.
+3. NÃO substitua seu supabase-config.js.
+4. Faça commit/push e aguarde o GitHub Pages atualizar.
+5. No site, use Ctrl + Shift + R.
+
+O que mudou:
+- No desktop (900px ou mais), a navbar fica fixa e vertical na lateral esquerda.
+- Em celular/tablet, a navbar continua inferior, sem alteração intencional.
+- No chat desktop, cada mensagem é alinhada como um balão independente, com espaçamento e quebra de texto, evitando uma mensagem ficar dentro/sobre a outra.
+- Nenhuma tabela, política ou configuração do Supabase foi alterada.
