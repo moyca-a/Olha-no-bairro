@@ -2418,3 +2418,144 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     .chat-person { padding: 9px; }
     .comment-item { padding: 9px; }
 }
+
+
+
+/* =========================================================
+   DESKTOP 03/12: melhor aproveitamento de telas grandes
+   Isolado em min-width para preservar integralmente o mobile.
+   ========================================================= */
+@media (min-width: 900px) {
+    html, body {
+        min-height: 100%;
+        width: 100%;
+    }
+
+    .topbar {
+        width: 100%;
+        min-height: 82px;
+        padding-inline: clamp(32px, 4vw, 76px);
+    }
+
+    main {
+        width: min(1480px, calc(100% - clamp(64px, 8vw, 160px)));
+        max-width: none;
+        align-items: stretch;
+        margin: clamp(28px, 4vh, 54px) auto 170px;
+        gap: 0;
+    }
+
+    .search-wrap {
+        width: min(920px, 100%);
+        align-self: center;
+        height: 68px;
+    }
+
+    .feed-space {
+        width: 100%;
+        max-width: none;
+        min-height: max(560px, calc(100vh - 300px));
+        height: auto;
+        margin-top: 26px;
+        padding: clamp(20px, 2vw, 32px);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        align-items: start;
+        gap: 22px;
+    }
+
+    .feed-space:empty {
+        display: block;
+        padding: 0;
+    }
+
+    .feed-space > .empty-state {
+        grid-column: 1 / -1;
+        min-height: max(500px, calc(100vh - 360px));
+    }
+
+    .post-card {
+        width: 100%;
+        min-width: 0;
+        padding: clamp(20px, 1.7vw, 28px);
+        border-radius: 17px;
+    }
+
+    .post-image {
+        max-height: 420px;
+    }
+
+    .bottom-island {
+        width: min(980px, calc(100% - 100px));
+        height: 92px;
+        bottom: 24px;
+    }
+
+    .island-inner {
+        padding-inline: clamp(36px, 5vw, 76px);
+    }
+
+    .island-group {
+        gap: clamp(18px, 2.4vw, 34px);
+    }
+
+    .island-btn {
+        width: 66px;
+        height: 66px;
+    }
+
+    .island-btn svg {
+        width: 40px;
+        height: 40px;
+    }
+
+    .island-btn.add {
+        width: 78px;
+        height: 78px;
+    }
+
+    .modal-backdrop.side-panel-mode .modal-card {
+        width: min(520px, 34vw);
+    }
+
+    .modal-backdrop.center-modal-mode .modal-card {
+        width: min(680px, 58vw);
+    }
+}
+
+/* Monitores ultrawide: evita que os cards fiquem largos demais. */
+@media (min-width: 1600px) {
+    main {
+        width: min(1600px, calc(100% - 180px));
+    }
+
+    .feed-space {
+        gap: 26px;
+        padding: 32px;
+    }
+}
+
+/* Tablets e janelas menores mantêm o comportamento anterior. */
+
+
+/* =========================================================
+   DESKTOP: padronização das fotos das publicações
+   Todas as imagens publicadas usam a mesma proporção e corte.
+   Regras restritas ao desktop para preservar o mobile.
+   ========================================================= */
+@media (min-width: 900px) {
+    .post-card .post-image,
+    .my-post-item .my-post-image,
+    .public-profile-post img {
+        display: block;
+        width: 100%;
+        height: clamp(260px, 25vw, 380px);
+        max-height: none;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        object-position: center center;
+        border-radius: 12px;
+        background: #08080A;
+    }
+}
