@@ -1,0 +1,9 @@
+ATUALIZAÇÃO VISUAL DA NAVBAR (DESKTOP)
+
+1. Extraia o ZIP.
+2. Substitua somente o arquivo style.css no GitHub.
+3. Não altere index.html nem supabase-config.js.
+4. Faça commit e aguarde a publicação do GitHub Pages.
+5. Atualize o site com Ctrl + Shift + R.
+
+A barra lateral no desktop agora tem visual inspirado no GitHub: painel escuro, borda fina, itens com ícones e nomes, divisórias e botão Publicar destacado. Em tablets e celulares, a navegação inferior permanece como estava.

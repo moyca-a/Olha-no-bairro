@@ -2684,3 +2684,128 @@ html.reduce-motion .post-card { animation: none !important; }
     transform: translateX(-50%);
   }
 }
+
+/* NAVBAR DESKTOP: visual inspirado na navegação lateral do GitHub */
+@media (min-width: 900px) {
+  .bottom-island {
+    width: 252px;
+    min-height: 0;
+    height: calc(100vh - 36px);
+    max-height: 900px;
+    top: 18px;
+    bottom: 18px;
+    left: 18px;
+    padding: 12px;
+    transform: none;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 14px;
+    box-shadow: 0 8px 28px #0005;
+  }
+
+  .island-inner {
+    min-height: 100%;
+    height: 100%;
+    padding: 14px 8px;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    background: transparent;
+    border-radius: 9px;
+  }
+
+  .island-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .island-group-left {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #30363d;
+  }
+
+  .island-center {
+    width: 100%;
+    padding: 4px 0 14px;
+    border-bottom: 1px solid #30363d;
+  }
+
+  .island-group-right { padding-top: 2px; }
+
+  .island-btn,
+  .island-btn.profile,
+  .island-btn.add {
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 7px;
+    color: #e6edf3;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .island-btn:hover,
+  .island-btn:focus-visible {
+    color: #ffffff;
+    background: #21262d;
+    border-color: #30363d;
+    transform: none;
+  }
+
+  .island-btn svg,
+  .island-btn.profile svg,
+  .island-btn.add svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+  }
+
+  .island-btn.profile svg { fill: currentColor; stroke: none; }
+
+  .island-btn .tooltip {
+    position: static;
+    display: block;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    opacity: 1;
+    transform: none;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .island-btn:hover .tooltip { opacity: 1; transform: none; }
+
+  .island-btn.add {
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(110deg, #62009c, #8b35c5);
+    border-color: #9b59d0;
+    font-weight: 700;
+  }
+
+  .island-btn.add:hover { background: linear-gradient(110deg, #7900bd, #a34cdb); }
+
+  main {
+    width: min(1600px, calc(100% - 330px));
+    margin: 26px 24px 0 300px;
+  }
+}
