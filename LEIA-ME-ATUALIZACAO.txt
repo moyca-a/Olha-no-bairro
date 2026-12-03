@@ -1,0 +1,16 @@
+OLHO NO BAIRRO — ATUALIZAÇÃO DE LAYOUT E CHAT
+
+Arquivos deste pacote:
+- index.html
+- style.css
+
+Instalação:
+1. Faça backup dos arquivos atuais do repositório.
+2. Substitua index.html e style.css pelos arquivos deste pacote.
+3. Mantenha seu supabase-config.js atual, sem alterações.
+4. Envie os dois arquivos ao GitHub Pages.
+5. Após publicar, atualize com Ctrl + Shift + R.
+
+O pacote não contém SQL e não altera tabelas, políticas ou dados do Supabase.
+
+Inclui feed mais largo no desktop, ajuste mobile, fotos 16:9 com controle de enquadramento no formulário de publicação, controles de envio de imagem, correção de quebra de mensagens longas, chat em página própria, filtros sem fundo escurecido e transições leves.

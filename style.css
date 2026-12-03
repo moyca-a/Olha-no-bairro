@@ -2504,3 +2504,84 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     .post-actions .post-action-btn { min-height: 51px; font-size: 8px; }
     .post-actions .action-icon { font-size: 18px; }
 }
+
+
+/* =========================================================
+   OLHO NO BAIRRO | layout horizontal, fotos enquadráveis e navegação refinada
+   ========================================================= */
+@media (min-width: 900px) {
+  main { width: min(1240px, calc(100% - 64px)); align-items: stretch; margin-top: 26px; }
+  .search-wrap { width: min(720px, 100%); align-self: center; }
+  .feed-space { width: 100%; min-height: 0; height: auto; padding: 18px; gap: 18px; overflow: visible; }
+  .post-card { width: 100%; padding: 22px 26px; border-radius: 16px; }
+  .post-image { width: 100%; aspect-ratio: 16 / 9; height: auto; max-height: none; object-fit: cover; }
+}
+@media (min-width: 1400px) {
+  main { width: min(1360px, calc(100% - 88px)); }
+  .post-card { padding: 24px 30px; }
+}
+@media (max-width: 899px) {
+  main { width: min(100% - 28px, 720px); }
+  .feed-space { width: 100%; min-height: 0; height: auto; padding: 12px; overflow: visible; }
+  .post-card { width: 100%; min-width: 0; padding: 14px; }
+  .post-image { width: 100%; aspect-ratio: 16 / 9; height: auto; max-height: none; object-fit: cover; }
+}
+@media (max-width: 600px) {
+  main { width: calc(100% - 20px); margin: 12px auto 105px; }
+  .feed-space { padding: 8px; gap: 10px; border-radius: 13px; }
+  .post-card { padding: 11px; border-radius: 12px; }
+  .post-image { aspect-ratio: 16 / 9; margin: 9px 0; border-radius: 9px; }
+  .post-meta { gap: 7px; flex-wrap: wrap; }
+  .post-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .post-actions .post-action-btn { min-width: 0; padding: 6px 2px; }
+}
+
+/* Prévia horizontal e controles de enquadramento */
+.publish-image-preview { display: grid; gap: 8px; min-width: 0; }
+.publish-image-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: none; object-fit: cover; border-radius: 11px; background: #08080A; }
+.image-framing-controls { display: grid; gap: 9px; padding: 12px; border: 1px solid #3C2C49; border-radius: 12px; background: #121016; }
+.image-framing-controls label { display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 10px; }
+.image-framing-controls input[type="range"] { width: 100%; accent-color: #8B35B8; }
+.image-framing-controls small { color: #AFA6B7; line-height: 1.45; }
+.photo-upload-button { position: relative; }
+.photo-upload-button:focus-within { outline: 2px solid #8B35B8; outline-offset: 3px; }
+
+/* Conversas: palavras longas e sequências sem espaços nunca estouram a tela */
+.chat-thread, .chat-shell, .chat-messages, .chat-bubble { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.chat-messages { width: 100%; overflow-x: hidden; overscroll-behavior: contain; }
+.chat-bubble { width: fit-content; max-width: min(84%, 720px); overflow: hidden; }
+.chat-bubble p { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
+.chat-send-form input { min-width: 0; max-width: 100%; }
+
+/* Filtros: painel aparece sem escurecer o feed por trás */
+.modal-backdrop.filter-page-mode { background: transparent; pointer-events: none; }
+.modal-backdrop.filter-page-mode .modal-card { pointer-events: auto; }
+
+/* Chat é uma página própria dentro do site, não um drawer lateral */
+.modal-backdrop.chat-page-mode { z-index: 40; inset: 0; display: flex; align-items: stretch; justify-content: stretch; padding: 0; background: #0A0A0C; opacity: 0; visibility: hidden; pointer-events: none; }
+.modal-backdrop.chat-page-mode.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.modal-backdrop.chat-page-mode .modal-card { width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; transform: translateY(8px); transition: transform .18s ease, opacity .18s ease; }
+.modal-backdrop.chat-page-mode.open .modal-card { transform: translateY(0); }
+.modal-backdrop.chat-page-mode .modal-content { width: min(100%, 1040px); margin: 0 auto; flex: 1 1 auto; }
+.modal-backdrop.chat-page-mode .chat-shell { width: 100%; max-width: 900px; margin: 0 auto; }
+.modal-backdrop.chat-page-mode .chat-messages { max-height: calc(100dvh - 250px); min-height: 260px; }
+body.chat-open { overflow: hidden; }
+body.chat-open main, body.chat-open .topbar { visibility: hidden; }
+body.chat-open .bottom-island { z-index: 45; }
+@media (max-width: 600px) {
+  .modal-backdrop.chat-page-mode .modal-card { height: 100dvh; max-height: 100dvh; }
+  .modal-backdrop.chat-page-mode .modal-content { padding: 12px 12px 100px; }
+  .modal-backdrop.chat-page-mode .chat-messages { min-height: 40vh; max-height: calc(100dvh - 245px); }
+  .chat-bubble { max-width: 88%; }
+}
+
+/* Transições pequenas e baratas para as abas e painéis */
+.modal-card { will-change: transform; }
+.modal-backdrop:not(.chat-page-mode) .modal-card { transition: transform .18s ease, opacity .18s ease; }
+.post-card { animation: feed-card-in .18s ease both; }
+@keyframes feed-card-in { from { opacity: .94; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+html.reduce-motion .post-card { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .post-card { animation: none !important; }
+  .modal-card, .modal-backdrop { transition-duration: .01ms !important; }
+}
