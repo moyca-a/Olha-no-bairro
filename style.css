@@ -2420,331 +2420,392 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 
 
-
 /* =========================================================
-   DESKTOP 03/12: melhor aproveitamento de telas grandes
-   Isolado em min-width para preservar integralmente o mobile.
+   FEED POLIDO: imagens uniformes, ações claras e mobile sem sobreposição
    ========================================================= */
-@media (min-width: 900px) {
-    html, body {
-        min-height: 100%;
-        width: 100%;
-    }
-
-    .topbar {
-        width: 100%;
-        min-height: 82px;
-        padding-inline: clamp(32px, 4vw, 76px);
-    }
-
-    main {
-        width: min(1480px, calc(100% - clamp(64px, 8vw, 160px)));
-        max-width: none;
-        align-items: stretch;
-        margin: clamp(28px, 4vh, 54px) auto 170px;
-        gap: 0;
-    }
-
-    .search-wrap {
-        width: min(920px, 100%);
-        align-self: center;
-        height: 68px;
-    }
-
-    .feed-space {
-        width: 100%;
-        max-width: none;
-        min-height: max(560px, calc(100vh - 300px));
-        height: auto;
-        margin-top: 26px;
-        padding: clamp(20px, 2vw, 32px);
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-content: start;
-        align-items: start;
-        gap: 22px;
-    }
-
-    .feed-space:empty {
-        display: block;
-        padding: 0;
-    }
-
-    .feed-space > .empty-state {
-        grid-column: 1 / -1;
-        min-height: max(500px, calc(100vh - 360px));
-    }
-
-    .post-card {
-        width: 100%;
-        min-width: 0;
-        padding: clamp(20px, 1.7vw, 28px);
-        border-radius: 17px;
-    }
-
-    .post-image {
-        max-height: 420px;
-    }
-
-    .bottom-island {
-        width: min(980px, calc(100% - 100px));
-        height: 92px;
-        bottom: 24px;
-    }
-
-    .island-inner {
-        padding-inline: clamp(36px, 5vw, 76px);
-    }
-
-    .island-group {
-        gap: clamp(18px, 2.4vw, 34px);
-    }
-
-    .island-btn {
-        width: 66px;
-        height: 66px;
-    }
-
-    .island-btn svg {
-        width: 40px;
-        height: 40px;
-    }
-
-    .island-btn.add {
-        width: 78px;
-        height: 78px;
-    }
-
-    .modal-backdrop.side-panel-mode .modal-card {
-        width: min(520px, 34vw);
-    }
-
-    .modal-backdrop.center-modal-mode .modal-card {
-        width: min(680px, 58vw);
-    }
-}
-
-/* Monitores ultrawide: evita que os cards fiquem largos demais. */
-@media (min-width: 1600px) {
-    main {
-        width: min(1600px, calc(100% - 180px));
-    }
-
-    .feed-space {
-        gap: 26px;
-        padding: 32px;
-    }
-}
-
-/* Tablets e janelas menores mantêm o comportamento anterior. */
-
-/* =========================================================
-   NAVBAR DESKTOP: estilo GitHub (mantido)
-   ========================================================= */
-@media (min-width: 900px) {
-  .bottom-island {
-    width: 252px;
-    height: calc(100vh - 48px);
-    min-height: 560px;
-    position: fixed;
-    top: 24px;
-    left: 24px;
-    right: auto;
-    bottom: 24px;
-    padding: 12px;
-    transform: none;
-    border-radius: 14px;
-    background: #0d1117;
-    border: 1px solid #30363d;
-    box-shadow: none;
-  }
-  .island-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 12px;
-    padding: 10px 6px;
-    background: transparent;
-    border-radius: 10px;
-  }
-  .island-group,
-  .island-group-left,
-  .island-group-right {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
+.post-card { min-width: 0; overflow: hidden; }
+.post-image {
+    display: block;
     width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: 460px;
+    margin: 14px 0;
+    object-fit: cover;
+    object-position: center;
+    border: 1px solid #28232D;
+    border-radius: 12px;
+    background: #08080A;
+}
+.post-actions {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 7px;
+    padding-top: 12px;
+}
+.post-actions .post-action-date {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+    color: #938B9B;
+    font-size: 10px;
+}
+.post-actions .post-action-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 7px;
+    border: 1px solid #302638;
+    border-radius: 10px;
+    background: #121015;
+    color: #D8D1DF;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.post-actions .post-action-btn:hover { background: #1B1421; border-color: #604078; }
+.post-actions .action-icon { flex: 0 0 auto; font-size: 17px; line-height: 1; }
+.post-actions .action-label { min-width: 0; text-align: center; }
+.post-actions .action-count { color: #AFA5B8; }
+.post-actions .post-action-btn.is-liked { color: #FF7895; border-color: #673044; background: #211219; }
+.post-actions .post-action-btn.is-reposted { color: #F6A14C; border-color: #67421F; background: #20170F; }
+.post-actions .post-action-btn.is-favorite { color: #F6A14C; border-color: #67421F; }
+.post-actions .delete-action { color: #F18B8B !important; }
+.post-stats { gap: 12px 18px; line-height: 1.5; }
+.post-stats span { white-space: nowrap; }
+.comments-area { min-width: 0; overflow: hidden; }
+.comments-list { min-width: 0; }
+.comment-item { min-width: 0; overflow-wrap: anywhere; }
+.comment-form { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.comment-form input { min-width: 0; flex: 1 1 auto; }
+.comment-form button { flex: 0 0 auto; }
+@media (max-width: 600px) {
+    .post-card { padding: 12px; }
+    .post-image { aspect-ratio: 16 / 9; max-height: none; margin: 11px 0; border-radius: 10px; }
+    .post-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .post-actions .post-action-btn { flex-direction: column; gap: 4px; min-height: 54px; padding: 7px 3px; font-size: 9px; }
+    .post-actions .action-icon { font-size: 19px; }
+    .post-actions .action-label { width: 100%; overflow-wrap: anywhere; }
+    .post-actions .post-action-date { font-size: 9px; }
+    .post-stats { gap: 5px 10px; font-size: 10px; }
+    .comment-form { gap: 6px; }
+    .comment-form input { width: 1%; }
+}
+@media (max-width: 380px) {
+    .post-card { padding: 10px; }
+    .post-actions { gap: 4px; }
+    .post-actions .post-action-btn { min-height: 51px; font-size: 8px; }
+    .post-actions .action-icon { font-size: 18px; }
+}
+
+
+/* =========================================================
+   OLHO NO BAIRRO | layout horizontal, fotos enquadráveis e navegação refinada
+   ========================================================= */
+@media (min-width: 900px) {
+  main { width: min(1240px, calc(100% - 64px)); align-items: stretch; margin-top: 26px; }
+  .search-wrap { width: min(720px, 100%); align-self: center; }
+  .feed-space { width: 100%; min-height: 0; height: auto; padding: 18px; gap: 18px; overflow: visible; }
+  .post-card { width: 100%; padding: 22px 26px; border-radius: 16px; }
+  .post-image { width: 100%; aspect-ratio: 16 / 9; height: auto; max-height: none; object-fit: cover; }
+}
+@media (min-width: 1400px) {
+  main { width: min(1360px, calc(100% - 88px)); }
+  .post-card { padding: 24px 30px; }
+}
+@media (max-width: 899px) {
+  main { width: min(100% - 28px, 720px); }
+  .feed-space { width: 100%; min-height: 0; height: auto; padding: 12px; overflow: visible; }
+  .post-card { width: 100%; min-width: 0; padding: 14px; }
+  .post-image { width: 100%; aspect-ratio: 16 / 9; height: auto; max-height: none; object-fit: cover; }
+}
+@media (max-width: 600px) {
+  main { width: calc(100% - 20px); margin: 12px auto 105px; }
+  .feed-space { padding: 8px; gap: 10px; border-radius: 13px; }
+  .post-card { padding: 11px; border-radius: 12px; }
+  .post-image { aspect-ratio: 16 / 9; margin: 9px 0; border-radius: 9px; }
+  .post-meta { gap: 7px; flex-wrap: wrap; }
+  .post-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .post-actions .post-action-btn { min-width: 0; padding: 6px 2px; }
+}
+
+/* Prévia horizontal e controles de enquadramento */
+.publish-image-preview { display: grid; gap: 8px; min-width: 0; }
+.publish-image-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: none; object-fit: cover; border-radius: 11px; background: #08080A; }
+.image-framing-controls { display: grid; gap: 9px; padding: 12px; border: 1px solid #3C2C49; border-radius: 12px; background: #121016; }
+.image-framing-controls label { display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 10px; }
+.image-framing-controls input[type="range"] { width: 100%; accent-color: #8B35B8; }
+.image-framing-controls small { color: #AFA6B7; line-height: 1.45; }
+.photo-upload-button { position: relative; }
+.photo-upload-button:focus-within { outline: 2px solid #8B35B8; outline-offset: 3px; }
+
+/* Conversas: palavras longas e sequências sem espaços nunca estouram a tela */
+.chat-thread, .chat-shell, .chat-messages, .chat-bubble { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.chat-messages { width: 100%; overflow-x: hidden; overscroll-behavior: contain; }
+.chat-bubble { width: fit-content; max-width: min(84%, 720px); overflow: hidden; }
+.chat-bubble p { min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
+.chat-send-form input { min-width: 0; max-width: 100%; }
+
+/* Filtros: painel aparece sem escurecer o feed por trás */
+.modal-backdrop.filter-page-mode { background: transparent; pointer-events: none; }
+.modal-backdrop.filter-page-mode .modal-card { pointer-events: auto; }
+
+/* Chat é uma página própria dentro do site, não um drawer lateral */
+.modal-backdrop.chat-page-mode { z-index: 40; inset: 0; display: flex; align-items: stretch; justify-content: stretch; padding: 0; background: #0A0A0C; opacity: 0; visibility: hidden; pointer-events: none; }
+.modal-backdrop.chat-page-mode.open { opacity: 1; visibility: visible; pointer-events: auto; }
+.modal-backdrop.chat-page-mode .modal-card { width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; transform: translateY(8px); transition: transform .18s ease, opacity .18s ease; }
+.modal-backdrop.chat-page-mode.open .modal-card { transform: translateY(0); }
+.modal-backdrop.chat-page-mode .modal-content { width: min(100%, 1040px); margin: 0 auto; flex: 1 1 auto; }
+.modal-backdrop.chat-page-mode .chat-shell { width: 100%; max-width: 900px; margin: 0 auto; }
+.modal-backdrop.chat-page-mode .chat-messages { max-height: calc(100dvh - 250px); min-height: 260px; }
+body.chat-open { overflow: hidden; }
+body.chat-open main, body.chat-open .topbar { visibility: hidden; }
+body.chat-open .bottom-island { z-index: 45; }
+@media (max-width: 600px) {
+  .modal-backdrop.chat-page-mode .modal-card { height: 100dvh; max-height: 100dvh; }
+  .modal-backdrop.chat-page-mode .modal-content { padding: 12px 12px 100px; }
+  .modal-backdrop.chat-page-mode .chat-messages { min-height: 40vh; max-height: calc(100dvh - 245px); }
+  .chat-bubble { max-width: 88%; }
+}
+
+/* Transições pequenas e baratas para as abas e painéis */
+.modal-card { will-change: transform; }
+.modal-backdrop:not(.chat-page-mode) .modal-card { transition: transform .18s ease, opacity .18s ease; }
+.post-card { animation: feed-card-in .18s ease both; }
+@keyframes feed-card-in { from { opacity: .94; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+html.reduce-motion .post-card { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .post-card { animation: none !important; }
+  .modal-card, .modal-backdrop { transition-duration: .01ms !important; }
+}
+
+/* AJUSTE 04/12: chat em blocos independentes + navbar lateral somente no desktop */
+@media (min-width: 900px) {
+  /* Reserva espaço para a navegação lateral sem comprimir o feed */
+  main {
+    width: min(1600px, calc(100% - 175px));
+    margin: 26px 24px 0 125px;
+  }
+
+  .bottom-island {
+    width: 82px;
+    height: auto;
+    min-height: 430px;
+    top: 50%;
+    bottom: auto;
+    left: 22px;
+    padding: 5px;
+    border-radius: 28px;
+    transform: translateY(-50%);
+  }
+
+  .island-inner {
+    height: auto;
+    min-height: 420px;
+    padding: 20px 0;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    border-radius: 24px;
+  }
+
+  .island-group {
+    flex-direction: column;
+    gap: 18px;
     margin: 0;
   }
+
+  .island-group-left,
+  .island-group-right { margin: 0; }
+
   .island-center {
     position: static;
     transform: none;
-    width: 100%;
     order: 0;
   }
-  .island-btn,
-  .island-btn.add {
-    width: 100%;
-    min-height: 44px;
-    height: auto;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 13px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    color: #e6edf3;
-    background: transparent;
-    transform: none;
-  }
-  .island-btn:hover,
-  .island-btn:focus-visible {
-    color: #fff;
-    background: #21262d;
-    transform: none;
-  }
-  .island-btn svg,
-  .island-btn.add svg {
-    width: 21px;
-    height: 21px;
-    flex: 0 0 21px;
-  }
-  .island-btn span,
-  .island-btn .tooltip,
-  .island-btn [role="tooltip"] {
-    display: inline !important;
-    position: static !important;
-    width: auto !important;
-    height: auto !important;
-    padding: 0 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    color: inherit;
-    background: transparent !important;
-    box-shadow: none !important;
-    font-size: 14px;
-    font-weight: 550;
-    white-space: nowrap;
-    transform: none !important;
-  }
-  .island-btn.add {
-    justify-content: flex-start;
-    color: #fff;
-    background: #6e40c9;
-    border: 1px solid #8957e5;
-  }
-  .island-btn.add:hover { background: #8250df; }
-  main {
-    width: min(1480px, calc(100% - 360px));
-    margin-left: 300px;
-    margin-right: 48px;
-  }
-}
 
-/* =========================================================
-   CHAT MOBILE: balões independentes e área de conversa estável
-   Não altera a navegação nem o layout do desktop.
-   ========================================================= */
-@media (max-width: 899px) {
-  .modal-backdrop.side-panel-mode:has(.chat-thread) {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    align-items: stretch;
-    justify-content: stretch;
-    overflow: hidden;
-  }
-  .modal-backdrop.side-panel-mode:has(.chat-thread) .modal-card {
-    width: 100%;
-    max-width: none;
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
-    min-height: 0;
-    border: 0;
-    border-radius: 0;
-    transform: none;
-  }
-  .modal-backdrop.side-panel-mode:has(.chat-thread) .modal-header {
-    flex: 0 0 auto;
-    padding: 14px 16px;
-  }
-  .modal-backdrop.side-panel-mode:has(.chat-thread) .modal-content {
+  .island-btn { flex: 0 0 48px; }
+
+  /* Cada mensagem é um filho direto e independente da lista */
+  .modal-backdrop.chat-page-mode .chat-messages {
     display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    padding: 12px;
-    overflow: hidden;
-  }
-  .chat-thread {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    gap: 10px;
-  }
-  .chat-thread-person { flex: 0 0 auto; min-width: 0; }
-  .chat-messages {
-    display: flex;
-    flex: 1 1 auto;
     flex-direction: column;
     align-items: stretch;
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    max-height: none;
-    gap: 10px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    gap: 14px;
+    padding: 22px;
   }
-  .chat-messages > .chat-bubble {
-    position: relative;
+
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble {
     display: flex;
+    position: static;
     flex: 0 0 auto;
-    flex-direction: column;
+    float: none;
+    clear: both;
     width: fit-content;
-    min-width: 0;
-    max-width: min(86%, 440px);
+    min-width: 72px;
+    max-width: min(72%, 720px);
     margin: 0;
-    box-sizing: border-box;
+    transform: none;
     white-space: normal;
-    overflow: visible;
   }
-  .chat-messages > .chat-bubble.mine { align-self: flex-end; }
-  .chat-messages > .chat-bubble.theirs { align-self: flex-start; }
-  .chat-bubble p {
+
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble.mine {
+    align-self: flex-end;
+  }
+
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble.theirs {
+    align-self: flex-start;
+  }
+
+  .modal-backdrop.chat-page-mode .chat-bessages > .chat-bubble p,
+  .modal-backdrop.chat-page-mode .chat-messages > .chat-bubble p {
     display: block;
     width: 100%;
-    min-width: 0;
-    max-width: 100%;
     margin: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    word-break: break-word;
+    word-break: normal;
   }
-  .chat-bubble time { max-width: 100%; white-space: nowrap; }
-  .chat-send-form {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
+}
+
+/* O layout original da barra inferior permanece intacto em tablets e celulares. */
+@media (max-width: 899px) {
+  .bottom-island {
+    top: auto;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+  }
+}
+
+/* NAVBAR DESKTOP: visual inspirado na navegação lateral do GitHub */
+@media (min-width: 900px) {
+  .bottom-island {
+    width: 252px;
+    min-height: 0;
+    height: calc(100vh - 36px);
+    max-height: 900px;
+    top: 18px;
+    bottom: 18px;
+    left: 18px;
+    padding: 12px;
+    transform: none;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 14px;
+    box-shadow: 0 8px 28px #0005;
+  }
+
+  .island-inner {
+    min-height: 100%;
+    height: 100%;
+    padding: 14px 8px;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    background: transparent;
+    border-radius: 9px;
+  }
+
+  .island-group {
     width: 100%;
-    min-width: 0;
-    gap: 8px;
-    padding-bottom: env(safe-area-inset-bottom);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
   }
-  .chat-send-form input {
-    flex: 1 1 auto;
-    width: 0;
-    min-width: 0;
+
+  .island-group-left {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #30363d;
   }
-  .chat-send-form .primary-btn { flex: 0 0 auto; min-height: 44px; }
+
+  .island-center {
+    width: 100%;
+    padding: 4px 0 14px;
+    border-bottom: 1px solid #30363d;
+  }
+
+  .island-group-right { padding-top: 2px; }
+
+  .island-btn,
+  .island-btn.profile,
+  .island-btn.add {
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 7px;
+    color: #e6edf3;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .island-btn:hover,
+  .island-btn:focus-visible {
+    color: #ffffff;
+    background: #21262d;
+    border-color: #30363d;
+    transform: none;
+  }
+
+  .island-btn svg,
+  .island-btn.profile svg,
+  .island-btn.add svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+  }
+
+  .island-btn.profile svg { fill: currentColor; stroke: none; }
+
+  .island-btn .tooltip {
+    position: static;
+    display: block;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    opacity: 1;
+    transform: none;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .island-btn:hover .tooltip { opacity: 1; transform: none; }
+
+  .island-btn.add {
+    justify-content: center;
+    color: #ffffff;
+    background: linear-gradient(110deg, #62009c, #8b35c5);
+    border-color: #9b59d0;
+    font-weight: 700;
+  }
+
+  .island-btn.add:hover { background: linear-gradient(110deg, #7900bd, #a34cdb); }
+
+  main {
+    width: min(1600px, calc(100% - 330px));
+    margin: 26px 24px 0 300px;
+  }
 }
